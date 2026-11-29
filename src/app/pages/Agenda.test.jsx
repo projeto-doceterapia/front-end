@@ -36,11 +36,11 @@ describe('Agenda', () => {
     vi.clearAllMocks()
   })
 
-  it('abre com hoje até hoje + 7 sem cancelados', async () => {
+  it('abre com o mês atual sem cancelados', async () => {
     responder()
     renderizar()
     expect(await screen.findByText('1 pedido')).toBeInTheDocument()
-    expect(chamadasPedidos()).toEqual([{ de: '2026-11-16', ate: '2026-11-23', status: 'ORCAMENTO,AGUARDANDO_SINAL,ESPERANDO_FAZER,EM_PRODUCAO,AGUARDANDO_ENTREGA,ENTREGUE' }])
+    expect(chamadasPedidos()).toEqual([{ de: '2026-11-01', ate: '2026-11-30', status: 'ORCAMENTO,AGUARDANDO_SINAL,ESPERANDO_FAZER,EM_PRODUCAO,AGUARDANDO_ENTREGA,ENTREGUE' }])
     expect(screen.getByText('Pedidos no período')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Novo Pedido' })).toBeInTheDocument()
   })
@@ -71,37 +71,32 @@ describe('Agenda', () => {
     expect(screen.queryByText(/Nenhum pedido com entrega/)).not.toBeInTheDocument()
   })
 
-  it('marca os dias fora do período carregado', async () => {
+  it('carrega sozinho o mês exibido ao trocar de mês, sem filtro de período', async () => {
     responder()
     renderizar()
     await screen.findByText('1 pedido')
-    expect(screen.getByRole('button', { name: '15, dia fora do período carregado' })).toHaveClass('outside-range')
-    expect(screen.queryByRole('button', { name: '16, dia fora do período carregado' })).not.toBeInTheDocument()
-  })
+    expect(screen.queryByRole('form', { name: 'Filtrar pedidos por período' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Carregar este mês' })).not.toBeInTheDocument()
 
-  it('carrega o mês exibido sob demanda', async () => {
-    responder()
-    renderizar()
-    await screen.findByText('1 pedido')
     fireEvent.click(screen.getByRole('button', { name: 'Próximo mês' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Carregar este mês' }))
     await waitFor(() => expect(chamadasPedidos()).toHaveLength(2))
     expect(chamadasPedidos()[1]).toEqual({ de: '2026-12-01', ate: '2026-12-31', status: 'ORCAMENTO,AGUARDANDO_SINAL,ESPERANDO_FAZER,EM_PRODUCAO,AGUARDANDO_ENTREGA,ENTREGUE' })
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Carregar este mês' })).not.toBeInTheDocument())
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hoje' }))
+    await waitFor(() => expect(chamadasPedidos()).toHaveLength(3))
+    expect(chamadasPedidos()[2]).toEqual({ de: '2026-11-01', ate: '2026-11-30', status: 'ORCAMENTO,AGUARDANDO_SINAL,ESPERANDO_FAZER,EM_PRODUCAO,AGUARDANDO_ENTREGA,ENTREGUE' })
   })
 
   it('descarta a resposta de um filtro antigo', async () => {
     let responderAntigo
     api.get.mockImplementation((url, config) => {
       if (url !== '/pedidos') return Promise.resolve({ data: [] })
-      if (config.params.de === '2026-11-16') return new Promise((resolve) => { responderAntigo = resolve })
+      if (config.params.de === '2026-11-01') return new Promise((resolve) => { responderAntigo = resolve })
       return Promise.resolve({ data: [{ ...PEDIDOS[0], idPedido: 8, nomeCliente: 'Cliente Novo', dataEntrega: '2026-12-02' }] })
     })
     renderizar()
     fireEvent.click(screen.getByRole('button', { name: 'Próximo mês' }))
-    fireEvent.change(screen.getByLabelText('De'), { target: { value: '2026-12-01' } })
-    fireEvent.change(screen.getByLabelText('Até'), { target: { value: '2026-12-31' } })
-    fireEvent.submit(screen.getByRole('form', { name: 'Filtrar pedidos por período' }))
+    fireEvent.click(screen.getByRole('button', { name: '2' }))
     expect(await screen.findByText('Cliente Novo')).toBeInTheDocument()
     responderAntigo({ data: PEDIDOS })
     await Promise.resolve()
