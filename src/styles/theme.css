@@ -2,9 +2,9 @@
   --font-size: 1rem;
   --background: #F5E8DC;
   --foreground: #4A4A4A;
-  --card: #f9f9f9;
+  --card: #fefcfa;
   --card-foreground: #4A4A4A;
-  --popover: #f9f9f9;
+  --popover: #fefcfa;
   --popover-foreground: #4A4A4A;
   --primary: #b14f58;
   --primary-foreground: #ffffff;
@@ -18,7 +18,7 @@
   --destructive-foreground: #ffffff;
   --border: rgba(0, 0, 0, 0.1);
   --input: transparent;
-  --input-background: #f9f9f9;
+  --input-background: #fefcfa;
   --switch-background: #cbced4;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
