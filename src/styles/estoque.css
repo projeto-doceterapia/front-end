@@ -38,7 +38,7 @@
 .stock-search input { width: 100%; min-width: 0; border: 0; background: transparent; color: var(--accent); outline: none; }
 .stock-search input::placeholder { color: var(--muted-foreground); }
 .stock-level-filters { display: flex; gap: 6px; }
-.stock-level-filters button { min-height: 28px; padding: 0 10px; border: 1px solid var(--secondary-soft); border-radius: 12px; background: white; color: var(--accent); font-size: 0.875rem; }
+.stock-level-filters button { min-height: 28px; padding: 0 10px; border: 1px solid var(--secondary-soft); border-radius: 12px; background: var(--card); color: var(--accent); font-size: 0.875rem; }
 .stock-level-filters .selected { border-color: #d9898c; background: var(--primary); color: white; font-weight: 600; }
 .stock-toolbar select { height: 33px; max-width: 150px; padding: 0 var(--space-2); border: 1px solid var(--field-border); border-radius: 11px; background: #faf7f5; color: var(--foreground); }
 .stock-categories { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 36px; padding: var(--space-2) var(--space-3); border-top: 1px solid var(--background); border-bottom: 1px solid var(--background); background: #fdfbf9; color: var(--muted-foreground); font-size: 0.875rem; }
@@ -93,7 +93,7 @@
 .stock-error { padding: var(--space-2); margin: 12px 0 0; border-radius: 8px; background: #fff2f3; color: var(--error); line-height: 1.5; }
 .stock-delete-confirm { padding: 10px; margin-top: 12px; border: 1px solid #ffbfc4; border-radius: 8px; background: #fff2f3; }
 .stock-delete-confirm p { margin: 0 0 10px; }
-.stock-delete-confirm button { padding: 6px var(--space-2); border: 1px solid #ffbfc4; border-radius: 6px; background: white; color: var(--error); margin-right: 6px; }
+.stock-delete-confirm button { padding: 6px var(--space-2); border: 1px solid #ffbfc4; border-radius: 6px; background: var(--card); color: var(--error); margin-right: 6px; }
 @media (max-width: 1050px) {
   .stock-toolbar { flex-wrap: wrap; }
   .stock-search { flex-basis: 100%; margin-right: 0; }

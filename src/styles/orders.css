@@ -83,7 +83,7 @@ button {
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: white;
+  background: var(--card);
   color: var(--muted-foreground);
   font-size: 0.875rem;
 }
@@ -180,7 +180,7 @@ button {
   padding: var(--space-1) 12px;
   border: 1px solid var(--secondary);
   border-radius: 8px;
-  background: white;
+  background: var(--card);
   color: #8d565a;
   font-size: 0.875rem;
 }
@@ -341,7 +341,7 @@ button {
 .order-tags span {
   padding: 3px 6px;
   border-radius: 4px;
-  background: var(--secondary);
+  background: #f9dce0;
   color: #8c565b;
 }
 
