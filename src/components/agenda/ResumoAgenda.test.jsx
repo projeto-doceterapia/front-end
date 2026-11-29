@@ -31,7 +31,7 @@ describe('ResumoAgenda por perfil', () => {
     render(<ResumoAgenda pedidos={PEDIDOS} aoConfigurarFarol={vi.fn()} />)
 
     expect(screen.queryByRole('button', { name: /Limites de lotação/ })).not.toBeInTheDocument()
-    expect(screen.getByText('Pedidos no período')).toBeInTheDocument()
+    expect(screen.getByText('Pedidos no mês')).toBeInTheDocument()
   })
 
   it('conta os pedidos aguardando produção', () => {

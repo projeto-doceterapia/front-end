@@ -31,6 +31,7 @@ describe('Calendario - lotação', () => {
     const lotado = screen.getByText('Lotado · 3 pedidos').closest('button')
     expect(livre).toHaveClass('free')
     expect(lotado).toHaveClass('full')
+    expect(screen.queryByText('Cliente Exemplo')).not.toBeInTheDocument()
   })
 
   it('marca o dia selecionado', () => {

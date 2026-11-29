@@ -43,6 +43,8 @@ for (const [largura, altura] of [[1440, 900], [1366, 768]]) {
       expect(medidas.calendario).toBeLessThanOrEqual(altura)
       expect(Math.abs(medidas.rodape - medidas.grade)).toBeLessThanOrEqual(1)
       expect(medidas.lista).toBe('auto')
+      await expect(page.locator('.calendar-grid')).toContainText('Lotado · 3 pedidos')
+      await expect(page.locator('.calendar-grid')).not.toContainText('Ana Exemplo')
     })
   })
 }
