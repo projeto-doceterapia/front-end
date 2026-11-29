@@ -3,7 +3,6 @@ import { detectarCampoCliente, filtrarClientes, ordenarClientes } from './client
 
 const CLIENTES = [
   { idCliente: 1, nome: 'Cliente B', status: 'ATIVO', totalPedidos: 2, telefone: '+55 11 90000-0001', cep: '01001000', endereco: 'Rua Exemplo, 10' },
-  { idCliente: 2, nome: 'Cliente Inativo', status: 'INATIVO', totalPedidos: 9, telefone: '+55 11 90000-0002' },
   { idCliente: 3, nome: 'Cliente A', status: 'ATIVO', totalPedidos: 5, endereco: 'Avenida Teste, 20' },
   { idCliente: 4, nome: 'Ângela Exemplo', status: 'ATIVO', totalPedidos: 2 },
 ]
@@ -11,14 +10,14 @@ const CLIENTES = [
 const nomes = (lista) => lista.map((cliente) => cliente.nome)
 
 describe('ordenarClientes', () => {
-  it('põe os ativos com mais pedidos primeiro e os inativos no fim', () => {
-    expect(nomes(ordenarClientes(CLIENTES))).toEqual(['Cliente A', 'Ângela Exemplo', 'Cliente B', 'Cliente Inativo'])
+  it('põe os clientes com mais pedidos primeiro e desempata pelo nome', () => {
+    expect(nomes(ordenarClientes(CLIENTES))).toEqual(['Cliente A', 'Ângela Exemplo', 'Cliente B'])
   })
 })
 
 describe('filtrarClientes', () => {
   it('devolve todos com o termo vazio', () => {
-    expect(filtrarClientes(CLIENTES, '  ')).toHaveLength(4)
+    expect(filtrarClientes(CLIENTES, '  ')).toHaveLength(3)
   })
 
   it.each([

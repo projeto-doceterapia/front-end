@@ -94,7 +94,6 @@ export default function ComboCliente({ campo, clientes, texto, onTextoChange, on
               : <>
                 <span className="client-combo-name">{opcao.nome}</span>
                 {opcao.telefone && <small>{opcao.telefone}</small>}
-                {opcao.status === 'INATIVO' && <span className="client-combo-badge">Inativo</span>}
               </>}
           </li>
         ))}

@@ -1,11 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import { useState } from 'react'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import ComboCliente from './ComboCliente'
 
 const CLIENTES = [
   { idCliente: 1, nome: 'Cliente B', status: 'ATIVO', totalPedidos: 2, telefone: '+55 11 90000-0001' },
-  { idCliente: 2, nome: 'Cliente Inativo', status: 'INATIVO', totalPedidos: 9 },
   { idCliente: 3, nome: 'Cliente A', status: 'ATIVO', totalPedidos: 5, endereco: 'Rua Exemplo, 10' },
 ]
 
@@ -36,12 +35,11 @@ function abrir(props) {
 const opcoes = () => screen.getAllByRole('option').map((opcao) => opcao.textContent.trim())
 
 describe('ComboCliente', () => {
-  it('abre no foco com os mais frequentes primeiro, inativo e novo cliente no fim', () => {
+  it('abre no foco com os mais frequentes primeiro e novo cliente no fim', () => {
     const campo = abrir()
 
     expect(campo).toHaveAttribute('aria-expanded', 'true')
-    expect(opcoes()).toEqual(['Cliente A', 'Cliente B+55 11 90000-0001', 'Cliente InativoInativo', 'Novo cliente'])
-    expect(within(screen.getAllByRole('option')[2]).getByText('Inativo')).toBeInTheDocument()
+    expect(opcoes()).toEqual(['Cliente A', 'Cliente B+55 11 90000-0001', 'Novo cliente'])
   })
 
   it('escolhe a segunda opção com duas setas e Enter', () => {
@@ -96,7 +94,7 @@ describe('ComboCliente', () => {
     const campo = abrir({ onSelecionar })
 
     fireEvent.click(screen.getByRole('option', { name: 'Cliente A' }))
-    expect(onSelecionar).toHaveBeenCalledWith(CLIENTES[2])
+    expect(onSelecionar).toHaveBeenCalledWith(CLIENTES[1])
 
     fireEvent.keyDown(campo, { key: 'ArrowDown' })
     expect(campo).toHaveAttribute('aria-expanded', 'true')

@@ -144,10 +144,11 @@ describe('App - rascunho do pedido', () => {
 
     expect(campoData()).toHaveValue('2099-11-20')
     expect(aviso()).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Começar do zero' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar formulário e começar do zero' }))
 
     expect(campoData()).toHaveValue('')
     expect(aviso()).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Limpar formulário e começar do zero' })).not.toBeInTheDocument()
   })
 
   it('o aviso some ao editar e não aparece para rascunho vazio', async () => {

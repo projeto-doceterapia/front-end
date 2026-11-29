@@ -1898,8 +1898,12 @@ td > .order-status + .stock-shortage-tag { margin-top: 4px; }
 .client-combo-option.active, .client-combo-option:hover { background: #f9dfe0; }
 .client-combo-option.new { border-top: 1px solid var(--line); color: var(--rose); font-weight: 700; }
 .client-combo-name { font-weight: 700; }
-.client-combo-badge { padding: 1px 8px; border: 1px solid var(--muted-foreground); border-radius: 10px; color: var(--muted-foreground); font-size: 0.75rem; }
 .order-draft-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0 0; color: var(--muted-foreground); font-size: 0.875rem; }
 .order-draft-notice button { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
-.order-draft-reset { color: var(--accent); text-decoration: underline; }
 .order-draft-close { display: inline-flex; color: var(--muted-foreground); }
+.order-steps-row { display: flex; align-items: center; gap: 12px; max-width: 1280px; margin: 0 auto; }
+.order-steps-row > .steps, .order-steps-row > .steps-compact { flex: 1; min-width: 0; margin-left: 0; margin-right: 0; }
+.order-reset { position: relative; display: inline-grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--field-border); border-radius: 10px; background: #fff; color: var(--ink); cursor: pointer; }
+.order-reset:hover { background: #f9dfe0; }
+.order-reset:hover::after, .order-reset:focus-visible::after { content: attr(aria-label); position: absolute; z-index: 6; top: calc(100% + 6px); right: 0; padding: 6px 10px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 0.8125rem; white-space: nowrap; pointer-events: none; }
+.order-reset:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }

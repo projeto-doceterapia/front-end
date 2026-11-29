@@ -14,7 +14,6 @@ vi.mock('../../services/cep', () => ({
 
 const CLIENTES = [
   { idCliente: 1, nome: 'Cliente Exemplo', status: 'ATIVO', telefone: '+55 11 90000-0001', endereco: 'Rua Exemplo, 10, Centro, São Paulo - SP', cep: '01001000' },
-  { idCliente: 2, nome: 'Cliente Inativo', status: 'INATIVO', totalPedidos: 9 },
   { idCliente: 3, nome: 'Outra Cliente', status: 'ATIVO', endereco: 'Avenida Teste, 20', totalPedidos: 4 },
 ]
 const PRODUTOS = [{ idProduto: 9, nome: 'Bolo de cenoura', precoAtual: 40, status: 'ATIVO', categoriaNome: 'Bolos' }]
@@ -69,12 +68,12 @@ describe('Pedido', () => {
     vi.useRealTimers()
   })
 
-  it('carrega os clientes com inativos e mostra o carregamento', async () => {
+  it('carrega só os clientes ativos e mostra o carregamento', async () => {
     prepararApi()
     render(<PedidoComRascunho />)
 
     expect(screen.getByText('Carregando clientes...')).toBeInTheDocument()
-    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/clientes/resumo', { params: { incluirInativos: true } }))
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/clientes/resumo'))
     expect(screen.queryByRole('button', { name: 'Cliente cadastrado' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Novo cliente' })).not.toBeInTheDocument()
   })
@@ -117,10 +116,11 @@ describe('Pedido', () => {
     prepararApi()
     const onComecarDoZero = vi.fn()
     const onFecharAviso = vi.fn()
-    await renderizar({ avisoRecuperado: true, onComecarDoZero, onFecharAviso })
+    const inicial = { ...RASCUNHO_VAZIO, dados: { ...RASCUNHO_VAZIO.dados, dataEntrega: '2099-11-20' } }
+    await renderizar({ inicial, avisoRecuperado: true, onComecarDoZero, onFecharAviso })
 
     expect(screen.getByText('Pedido em andamento recuperado')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Começar do zero' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar formulário e começar do zero' }))
     fireEvent.click(screen.getByRole('button', { name: 'Fechar aviso' }))
 
     expect(onComecarDoZero).toHaveBeenCalled()

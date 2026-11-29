@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { X } from 'lucide-react'
+import { RotateCcw, X } from 'lucide-react'
 import CampoCep from '../../components/endereco/CampoCep'
 import { montarEndereco } from '../../components/endereco/enderecoUtils'
 import AcoesPedido from '../../components/pedido/AcoesPedido'
@@ -13,6 +13,7 @@ import api from '../../services/api'
 import CampoPedido from '../../components/pedido/CampoPedido'
 import ComboCliente from '../../components/pedidos/ComboCliente'
 import { errosClienteEntrega } from '../../components/pedido/validacaoPedido'
+import { rascunhoVazio } from '../../components/pedido/rascunhoPedido'
 import { dataPorExtenso, dinheiro } from '../../components/formatos'
 
 const LIMITE_ENDERECO = 255
@@ -51,7 +52,7 @@ export default function Pedido({ rascunho, onRascunhoChange, avisoRecuperado, on
       try {
         const respostas = await Promise.all([
           api.get('/produtos'),
-          api.get('/clientes/resumo', { params: { incluirInativos: true } }),
+          api.get('/clientes/resumo'),
         ])
         setProdutos(respostas[0].data || [])
         setClientes(respostas[1].data || [])
@@ -205,11 +206,17 @@ export default function Pedido({ rascunho, onRascunhoChange, avisoRecuperado, on
       {avisoRecuperado && (
         <p className="order-draft-notice" role="status">
           <span>Pedido em andamento recuperado</span>
-          <button type="button" className="order-draft-reset" onClick={onComecarDoZero}>Começar do zero</button>
           <button type="button" className="order-draft-close" aria-label="Fechar aviso" onClick={onFecharAviso}><X size={16} aria-hidden="true" /></button>
         </p>
       )}
-      <EtapasPedido etapa={etapa} />
+      <div className="order-steps-row">
+        <EtapasPedido etapa={etapa} />
+        {!rascunhoVazio(rascunho) && (
+          <button type="button" className="order-reset" aria-label="Limpar formulário e começar do zero" onClick={onComecarDoZero}>
+            <RotateCcw size={20} aria-hidden="true" />
+          </button>
+        )}
+      </div>
       {erro && <p className="form-error order-error" role="alert">{erro}</p>}
 
       {etapa === 1 && (

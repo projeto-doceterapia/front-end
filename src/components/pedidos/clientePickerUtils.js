@@ -11,9 +11,6 @@ function digitos(texto) {
 
 export function ordenarClientes(clientes) {
   return [...clientes].sort((a, b) => {
-    const inativoA = a.status === 'INATIVO' ? 1 : 0
-    const inativoB = b.status === 'INATIVO' ? 1 : 0
-    if (inativoA !== inativoB) return inativoA - inativoB
     const pedidos = (b.totalPedidos ?? 0) - (a.totalPedidos ?? 0)
     if (pedidos) return pedidos
     return (a.nome || '').localeCompare(b.nome || '', 'pt-BR')
