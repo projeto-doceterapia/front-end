@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import Clientes from './Clientes'
 import api from '../../services/api'
 import { buscarEndereco } from '../../services/cep'
@@ -264,5 +264,55 @@ describe('Clientes', () => {
 
     expect(await screen.findByText('Informe os 8 dígitos do CEP ou deixe o campo vazio.')).toBeInTheDocument()
     expect(api.post).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [{ campo: 'cep', valor: '01001000' }, 'CEP', '01001-000'],
+    [{ campo: 'telefone', valor: '11900000001' }, 'Telefone', '11900000001'],
+    [{ campo: 'endereco', valor: 'Avenida Exemplo' }, /^Endereço/, 'Avenida Exemplo'],
+    [{ campo: 'nome', valor: 'Cliente Exemplo' }, 'Nome', 'Cliente Exemplo'],
+  ])('abre o novo cliente pedido pelo pedido com %o preenchido', async (prefill, rotulo, valor) => {
+    renderComToast(<Clientes novoClientePedido={prefill} onClienteCriado={vi.fn()} onCancelarNovoCliente={vi.fn()} />)
+
+    const dialogo = screen.getByRole('dialog', { name: 'Novo cliente' })
+    expect(within(dialogo).getByLabelText(rotulo)).toHaveValue(valor)
+  })
+
+  it('devolve o cliente salvo para o pedido', async () => {
+    const criado = { ...EXEMPLO, idCliente: 7, nome: 'Cliente Novo' }
+    api.post.mockResolvedValue({ data: criado })
+    const onClienteCriado = vi.fn()
+    renderComToast(<Clientes novoClientePedido={{ campo: 'nome', valor: 'Cliente Novo' }} onClienteCriado={onClienteCriado} onCancelarNovoCliente={vi.fn()} />)
+    preencherObrigatorios()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar cliente' }))
+
+    await waitFor(() => expect(onClienteCriado).toHaveBeenCalledWith(criado))
+  })
+
+  it('avisa o pedido quando o novo cliente é cancelado', async () => {
+    const onCancelarNovoCliente = vi.fn()
+    const onClienteCriado = vi.fn()
+    renderComToast(<Clientes novoClientePedido={{ campo: 'nome', valor: 'X' }} onClienteCriado={onClienteCriado} onCancelarNovoCliente={onCancelarNovoCliente} />)
+
+    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Novo cliente' }), { key: 'Escape' })
+
+    expect(onCancelarNovoCliente).toHaveBeenCalled()
+    expect(onClienteCriado).not.toHaveBeenCalled()
+  })
+
+  it('o novo cliente aberto pelo botão da tela não volta ao pedido', async () => {
+    api.post.mockResolvedValue({ data: { ...EXEMPLO, idCliente: 7 } })
+    const onClienteCriado = vi.fn()
+    renderComToast(<Clientes onClienteCriado={onClienteCriado} onCancelarNovoCliente={vi.fn()} />)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await screen.findByText('Cliente Exemplo')
+    fireEvent.click(screen.getByRole('button', { name: /Novo Cliente/ }))
+    preencherObrigatorios()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar cliente' }))
+
+    expect(await screen.findByText('Cliente salvo.')).toBeInTheDocument()
+    expect(onClienteCriado).not.toHaveBeenCalled()
   })
 })

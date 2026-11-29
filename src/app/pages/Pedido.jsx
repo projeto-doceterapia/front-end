@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { RotateCcw, X } from 'lucide-react'
 import CampoCep from '../../components/endereco/CampoCep'
 import { montarEndereco } from '../../components/endereco/enderecoUtils'
 import AcoesPedido from '../../components/pedido/AcoesPedido'
@@ -10,49 +11,54 @@ import Pagamento from '../../components/pedido/Pagamento'
 import ResumoPedido from '../../components/pedido/ResumoPedido'
 import api from '../../services/api'
 import CampoPedido from '../../components/pedido/CampoPedido'
+import ComboCliente from '../../components/pedidos/ComboCliente'
 import { errosClienteEntrega } from '../../components/pedido/validacaoPedido'
+import { rascunhoVazio } from '../../components/pedido/rascunhoPedido'
 import { dataPorExtenso, dinheiro } from '../../components/formatos'
 
 const LIMITE_ENDERECO = 255
-const ESPERA_BUSCA_MS = 300
-
-function somenteAtivos(lista) {
-  return (lista || []).filter((item) => item.status === 'ATIVO')
+const AJUDA_CLIENTES = {
+  carregando: 'Carregando clientes...',
+  erro: 'Não foi possível carregar os clientes.',
+  vazio: 'Nenhum cliente cadastrado ainda.',
 }
 
-export default function Pedido({ onBack }) {
-  const [etapa, setEtapa] = useState(1)
+export default function Pedido({ rascunho, onRascunhoChange, avisoRecuperado, onFecharAviso, onComecarDoZero, onNovoCliente, onBack, onConcluido }) {
+  const { etapa, cliente, textoCliente, itens, dados } = rascunho
   const [produtos, setProdutos] = useState([])
   const [clientes, setClientes] = useState([])
-  const [tipoCliente, setTipoCliente] = useState('existente')
-  const [novoCliente, setNovoCliente] = useState({ nome: '', telefone: '', endereco: '', tipoPessoa: 'FISICA' })
-  const [itens, setItens] = useState([])
+  const [estadoClientes, setEstadoClientes] = useState('carregando')
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
   const [errosCampos, setErrosCampos] = useState({})
-  const [dados, setDados] = useState({
-    clienteId: '',
-    formaEntrega: 'RETIRADA',
-    enderecoEntrega: '',
-    cep: '',
-    dataEntrega: '',
-    anotacao: '',
-  })
-  const [busca, setBusca] = useState('')
-  const [resultadoBusca, setResultadoBusca] = useState(null)
-  const [estadoBusca, setEstadoBusca] = useState('')
   const [ajudaEndereco, setAjudaEndereco] = useState(false)
   const campoEndereco = useRef(null)
-  const ultimaBusca = useRef(0)
   const ultimaSugestao = useRef({ endereco: '', cep: '' })
+
+  // Updates keep the same draft object when nothing changed, so the recovered-draft notice only hides on real edits.
+  function alterar(chave, valor) {
+    onRascunhoChange((atual) => {
+      const novo = typeof valor === 'function' ? valor(atual[chave]) : valor
+      return novo === atual[chave] ? atual : { ...atual, [chave]: novo }
+    })
+  }
+
+  const setDados = (valor) => alterar('dados', valor)
+  const setItens = (valor) => alterar('itens', valor)
+  const setEtapa = (valor) => alterar('etapa', valor)
 
   useEffect(() => {
     async function buscarDados() {
       try {
-        const respostas = await Promise.all([api.get('/produtos'), api.get('/clientes')])
+        const respostas = await Promise.all([
+          api.get('/produtos'),
+          api.get('/clientes/resumo'),
+        ])
         setProdutos(respostas[0].data || [])
-        setClientes(somenteAtivos(respostas[1].data))
+        setClientes(respostas[1].data || [])
+        setEstadoClientes('pronto')
       } catch (erro) {
+        setEstadoClientes('erro')
         setErro('Não foi possível carregar clientes e produtos.')
         console.error(erro)
       }
@@ -61,35 +67,14 @@ export default function Pedido({ onBack }) {
     buscarDados()
   }, [])
 
-  useEffect(() => {
-    const termo = busca.trim()
-    const id = ++ultimaBusca.current
-    if (termo.length < 2) return undefined
-    const espera = setTimeout(async () => {
-      setEstadoBusca('buscando')
-      try {
-        const resposta = await api.get('/clientes', { params: { busca: termo } })
-        // A slower answer to an older search must not replace the newer one.
-        if (id !== ultimaBusca.current) return
-        const encontrados = somenteAtivos(resposta.data)
-        setResultadoBusca(encontrados)
-        setEstadoBusca(encontrados.length ? '' : 'vazio')
-      } catch {
-        if (id === ultimaBusca.current) setEstadoBusca('erro')
-      }
-    }, ESPERA_BUSCA_MS)
-    return () => clearTimeout(espera)
-  }, [busca])
+  const opcoesCliente = cliente && !clientes.some((item) => item.idCliente === cliente.idCliente)
+    ? [...clientes, cliente]
+    : clientes
 
   const total = itens.reduce((soma, item) => soma + Number(item.produto.precoAtual) * item.quantidade, 0)
-  const buscaAtiva = busca.trim().length >= 2
-  const opcoesCliente = buscaAtiva && resultadoBusca ? resultadoBusca : clientes
-  const cliente = tipoCliente === 'novo'
-    ? novoCliente
-    : [...opcoesCliente, ...clientes].find((item) => item.idCliente === Number(dados.clienteId))
   const entrega = dados.formaEntrega === 'ENTREGA'
   const enderecoSugerido = cliente?.endereco?.trim() || ''
-  const cepSugerido = tipoCliente === 'novo' ? '' : cliente?.cep || ''
+  const cepSugerido = cliente?.cep || ''
   const usandoSugestao = Boolean(enderecoSugerido) && dados.enderecoEntrega === enderecoSugerido
 
   // The registered address is only a suggestion: text the user typed is never overwritten.
@@ -97,19 +82,26 @@ export default function Pedido({ onBack }) {
     if (!entrega) return
     const anterior = ultimaSugestao.current
     ultimaSugestao.current = { endereco: enderecoSugerido, cep: cepSugerido }
-    setDados((atual) => {
-      if (atual.enderecoEntrega && atual.enderecoEntrega !== anterior.endereco) return atual
+    onRascunhoChange((rascunhoAtual) => {
+      const atual = rascunhoAtual.dados
+      if (atual.enderecoEntrega && atual.enderecoEntrega !== anterior.endereco) return rascunhoAtual
       const cep = !atual.cep || atual.cep === anterior.cep ? cepSugerido : atual.cep
-      return { ...atual, enderecoEntrega: enderecoSugerido, cep }
+      if (atual.enderecoEntrega === enderecoSugerido && atual.cep === cep) return rascunhoAtual
+      return { ...rascunhoAtual, dados: { ...atual, enderecoEntrega: enderecoSugerido, cep } }
     })
-  }, [entrega, enderecoSugerido, cepSugerido])
+  }, [entrega, enderecoSugerido, cepSugerido, onRascunhoChange])
 
   function alterarDados(evento) {
-    setDados({ ...dados, [evento.target.name]: evento.target.value })
+    const { name, value } = evento.target
+    setDados((atual) => ({ ...atual, [name]: value }))
   }
 
-  function alterarNovoCliente(evento) {
-    setNovoCliente({ ...novoCliente, [evento.target.name]: evento.target.value })
+  function digitarCliente(texto) {
+    onRascunhoChange((atual) => ({ ...atual, textoCliente: texto, cliente: null }))
+  }
+
+  function selecionarCliente(escolhido) {
+    onRascunhoChange((atual) => ({ ...atual, textoCliente: escolhido.nome, cliente: escolhido }))
   }
 
   function preencherEnderecoEntrega(endereco) {
@@ -148,7 +140,7 @@ export default function Pedido({ onBack }) {
     setErro('')
 
     if (etapa === 1) {
-      const erros = errosClienteEntrega({ tipoCliente, dados, novoCliente })
+      const erros = errosClienteEntrega({ cliente, dados })
       setErrosCampos(erros)
       if (Object.keys(erros).length) {
         setErro('Revise os campos destacados para continuar.')
@@ -178,20 +170,8 @@ export default function Pedido({ onBack }) {
     setErro('')
 
     try {
-      let clienteId = Number(dados.clienteId)
-
-      if (tipoCliente === 'novo') {
-        const respostaCliente = await api.post('/clientes', {
-          ...novoCliente,
-          classificacaoCliente: 'PADRAO',
-          status: 'ATIVO',
-          observacao: '',
-        })
-        clienteId = respostaCliente.data.idCliente
-      }
-
       const pedido = {
-        clienteId,
+        clienteId: cliente.idCliente,
         tipoPedido: 'ORCAMENTO',
         statusPedido: 'ORCAMENTO',
         formaEntrega: dados.formaEntrega,
@@ -211,7 +191,7 @@ export default function Pedido({ onBack }) {
         observacao: null,
       })))
 
-      onBack()
+      onConcluido()
     } catch (erro) {
       setErro('Não foi possível salvar o orçamento. Confira os dados e tente novamente.')
       console.error(erro)
@@ -223,53 +203,38 @@ export default function Pedido({ onBack }) {
   return (
     <main className="order-page">
       <CabecalhoPedido etapa={etapa} />
-      <EtapasPedido etapa={etapa} />
+      {avisoRecuperado && (
+        <p className="order-draft-notice" role="status">
+          <span>Pedido em andamento recuperado</span>
+          <button type="button" className="order-draft-close" aria-label="Fechar aviso" onClick={onFecharAviso}><X size={16} aria-hidden="true" /></button>
+        </p>
+      )}
+      <div className="order-steps-row">
+        <EtapasPedido etapa={etapa} />
+        {!rascunhoVazio(rascunho) && (
+          <button type="button" className="order-reset" aria-label="Limpar formulário e começar do zero" onClick={onComecarDoZero}>
+            <RotateCcw size={20} aria-hidden="true" />
+          </button>
+        )}
+      </div>
       {erro && <p className="form-error order-error" role="alert">{erro}</p>}
 
       {etapa === 1 && (
         <section className="order-data order-panel">
           <header><h2>Cliente e entrega</h2></header>
           <div className="order-data-body">
-            <div className="client-type-toggle full-width">
-              <button type="button" className={tipoCliente === 'existente' ? 'active' : ''} onClick={() => setTipoCliente('existente')}>Cliente cadastrado</button>
-              <button type="button" className={tipoCliente === 'novo' ? 'active' : ''} onClick={() => setTipoCliente('novo')}>Novo cliente</button>
-            </div>
-            {tipoCliente === 'existente' ? <>
-              <CampoPedido rotulo="Buscar cliente por nome ou telefone" larguraTotal>
-                {(campo) => <input {...campo} type="search" value={busca} onChange={(evento) => setBusca(evento.target.value)} aria-describedby="busca-cliente-status" />}
-              </CampoPedido>
-              <p id="busca-cliente-status" className="client-search-status full-width" role="status">
-                {buscaAtiva && estadoBusca === 'buscando' && 'Buscando clientes...'}
-                {buscaAtiva && estadoBusca === 'vazio' && 'Nenhum cliente encontrado.'}
-                {buscaAtiva && estadoBusca === 'erro' && 'Não foi possível buscar clientes.'}
-              </p>
-              <CampoPedido rotulo="Cliente" obrigatorio erro={errosCampos.clienteId} larguraTotal>
-                {(campo) => (
-                  <select {...campo} name="clienteId" value={dados.clienteId} onChange={alterarDados}>
-                    <option value="">Selecione um cliente</option>
-                    {opcoesCliente.map((item) => <option value={item.idCliente} key={item.idCliente}>{item.nome}</option>)}
-                  </select>
-                )}
-              </CampoPedido>
-            </> : <>
-              <CampoPedido rotulo="Nome completo" obrigatorio erro={errosCampos.nome}>
-                {(campo) => <input {...campo} name="nome" value={novoCliente.nome} onChange={alterarNovoCliente} placeholder="Nome do cliente" />}
-              </CampoPedido>
-              <CampoPedido rotulo="Telefone" obrigatorio erro={errosCampos.telefone}>
-                {(campo) => <input {...campo} name="telefone" type="tel" value={novoCliente.telefone} onChange={alterarNovoCliente} placeholder="(11) 90000-0000" />}
-              </CampoPedido>
-              <CampoPedido rotulo="Tipo de pessoa">
-                {(campo) => (
-                  <select {...campo} name="tipoPessoa" value={novoCliente.tipoPessoa} onChange={alterarNovoCliente}>
-                    <option value="FISICA">Pessoa física</option>
-                    <option value="JURIDICA">Pessoa jurídica</option>
-                  </select>
-                )}
-              </CampoPedido>
-              <CampoPedido rotulo="Endereço" obrigatorio erro={errosCampos.endereco} larguraTotal>
-                {(campo) => <input {...campo} name="endereco" value={novoCliente.endereco} onChange={alterarNovoCliente} placeholder="Rua, número, bairro e cidade" />}
-              </CampoPedido>
-            </>}
+            <CampoPedido rotulo="Cliente" obrigatorio erro={errosCampos.cliente} ajuda={AJUDA_CLIENTES[estadoClientes === 'pronto' && !clientes.length ? 'vazio' : estadoClientes]} larguraTotal>
+              {(campo) => (
+                <ComboCliente
+                  campo={campo}
+                  clientes={opcoesCliente}
+                  texto={textoCliente}
+                  onTextoChange={digitarCliente}
+                  onSelecionar={selecionarCliente}
+                  onNovoCliente={onNovoCliente}
+                />
+              )}
+            </CampoPedido>
             <CampoPedido rotulo="Data de entrega" obrigatorio erro={errosCampos.dataEntrega} ajuda={dataPorExtenso(dados.dataEntrega)}>
               {(campo) => <input {...campo} name="dataEntrega" type="date" value={dados.dataEntrega} onChange={alterarDados} />}
             </CampoPedido>

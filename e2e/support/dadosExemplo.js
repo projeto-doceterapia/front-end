@@ -84,12 +84,13 @@ const RESUMO_CLIENTES = [
   { ...CLIENTES[1], totalPedidos: 2, gastoTotal: 170, ultimoPedido: dia(-10) },
   { ...CLIENTES[2], totalPedidos: 11, gastoTotal: 2340, ultimoPedido: dia(-1) },
   { ...CLIENTES[3], totalPedidos: 1, gastoTotal: 85, ultimoPedido: dia(-20) },
+  { idCliente: 5, nome: 'Diego Inativo', telefone: '+55 11 90000-0005', endereco: 'Rua Antiga, 5, Centro, São Paulo - SP', cep: '01005000', tipoPessoa: 'FISICA', classificacaoCliente: 'PADRAO', status: 'INATIVO', observacao: null, totalPedidos: 3, gastoTotal: 240, ultimoPedido: dia(-90) },
 ]
 
 function pedido(idPedido, cliente, statusPedido, deslocamento, formaEntrega = 'RETIRADA', anotacao = null) {
   const entrega = formaEntrega === 'ENTREGA'
   return {
-    idPedido, clienteId: cliente.idCliente, nomeCliente: cliente.nome,
+    idPedido, clienteId: cliente.idCliente, nomeCliente: cliente.nome, telefoneCliente: cliente.telefone,
     tipoPedido: statusPedido === 'ORCAMENTO' ? 'ORCAMENTO' : 'PEDIDO_CONFIRMADO', statusPedido, formaEntrega,
     enderecoEntrega: entrega ? cliente.endereco : null, cep: entrega ? cliente.cep : null,
     dataEntrega: dia(deslocamento), anotacao, dataCriacao: `${dia(deslocamento - 7)}T10:00:00`,
@@ -219,7 +220,7 @@ const RESPOSTAS = {
   '/categorias-insumo': () => CATEGORIAS_INSUMO,
   '/estoque/movimentos': () => MOVIMENTOS,
   '/clientes': () => CLIENTES,
-  '/clientes/resumo': () => RESUMO_CLIENTES,
+  '/clientes/resumo': (url) => (url.searchParams.get('incluirInativos') === 'true' ? RESUMO_CLIENTES : RESUMO_CLIENTES.filter((cliente) => cliente.status === 'ATIVO')),
   '/configuracao-farol': () => ({ idConfiguracaoFarol: 1, limiteVerde: 1, limiteAmarelo: 2, limiteVermelho: 3 }),
   '/configuracao-precificacao': () => ({ margemPadrao: 140, percentualIndiretos: 20 }),
   '/indicadores/operacionais': () => OPERACIONAIS,

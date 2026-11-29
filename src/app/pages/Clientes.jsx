@@ -36,7 +36,7 @@ function formularioDe(cliente) {
   }
 }
 
-export default function Clientes() {
+export default function Clientes({ novoClientePedido, onClienteCriado, onCancelarNovoCliente }) {
   const { sucesso, erro: avisarErro } = useToast()
   const { ehDona } = useSessao()
   const [clientes, setClientes] = useState([])
@@ -47,9 +47,11 @@ export default function Clientes() {
   const [mostrarInativos, setMostrarInativos] = useState(false)
   const [alvoInativacao, setAlvoInativacao] = useState(null)
   const [inativando, setInativando] = useState(false)
-  const [modal, setModal] = useState(false)
+  const [modal, setModal] = useState(Boolean(novoClientePedido))
+  const [doPedido, setDoPedido] = useState(Boolean(novoClientePedido))
   const [edicao, setEdicao] = useState(null)
-  const [form, setForm] = useState(clienteInicial)
+  const [form, setForm] = useState(() =>
+    novoClientePedido ? { ...clienteInicial, [novoClientePedido.campo]: novoClientePedido.valor } : clienteInicial)
   const [ajudaEndereco, setAjudaEndereco] = useState(false)
   const [erro, setErro] = useState('')
   const requisicaoAtual = useRef(0)
@@ -108,9 +110,15 @@ export default function Clientes() {
 
   function abrir(cliente = null) {
     setEdicao(cliente)
+    setDoPedido(false)
     setForm(cliente ? formularioDe(cliente) : clienteInicial)
     setAjudaEndereco(false)
     setModal(true)
+  }
+
+  function fecharModal() {
+    setModal(false)
+    if (doPedido) onCancelarNovoCliente?.()
   }
 
   function preencherEndereco(endereco) {
@@ -127,13 +135,13 @@ export default function Clientes() {
       return
     }
 
+    let salvo
     try {
       const corpo = { ...form, cep: form.cep || null }
-      if (edicao) {
-        await api.put(`/clientes/${edicao.idCliente}`, corpo)
-      } else {
-        await api.post('/clientes', corpo)
-      }
+      const resposta = edicao
+        ? await api.put(`/clientes/${edicao.idCliente}`, corpo)
+        : await api.post('/clientes', corpo)
+      salvo = resposta?.data
     } catch (falha) {
       avisarErro(mensagemErro(falha, 'Não foi possível salvar o cliente.'))
       return
@@ -141,6 +149,10 @@ export default function Clientes() {
 
     sucesso('Cliente salvo.')
     setModal(false)
+    if (doPedido && onClienteCriado && salvo?.idCliente) {
+      onClienteCriado(salvo)
+      return
+    }
     carregarClientes(termoBusca.length === 1 ? '' : termoBusca, mostrarInativos)
   }
 
@@ -277,7 +289,7 @@ export default function Clientes() {
       {modal && (
         <Modal
           titulo={edicao ? 'Editar cliente' : 'Novo cliente'}
-          aoFechar={() => setModal(false)}
+          aoFechar={fecharModal}
         >
           <form className="catalog-form" onSubmit={salvar}>
             <label>
