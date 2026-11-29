@@ -5,6 +5,7 @@ import AcaoAvancarFase from './AcaoAvancarFase'
 import DialogoPedido from './DialogoPedido'
 import IndicadorFaltaInsumo from './IndicadorFaltaInsumo'
 import PagamentoPedido from './PagamentoPedido'
+import SinalPedido from './SinalPedido'
 import { podeCancelar } from './fluxoPedido'
 import { podeEditarItens } from './itensEdicao'
 import { codigoPedido, dinheiro, formatarData, nomeCliente, textoStatus } from './pedidoUtils'
@@ -62,7 +63,9 @@ export default function DetalhePedido({ pedido, clientes, itens, produtos, pagam
           <p className="pedido-vazio">Nenhum item neste pedido.</p>
         )}
       </section>
-      {ehDona && <PagamentoPedido key={pedido.idPedido} pedido={pedido} pagamento={pagamento} onPedidoAtualizado={onPedidoAtualizado} />}
+      {ehDona
+        ? <PagamentoPedido key={pedido.idPedido} pedido={pedido} pagamento={pagamento} onPedidoAtualizado={onPedidoAtualizado} />
+        : <SinalPedido key={pedido.idPedido} pedido={pedido} pagamento={pagamento} onPedidoAtualizado={onPedidoAtualizado} />}
     </DialogoPedido>
   )
 }
