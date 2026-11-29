@@ -23,7 +23,16 @@
   --font-weight-medium: 500;
   --font-weight-normal: 400;
   --field-border: #9b7b6d;
-  --ring: #b14f58;
+  --ring: var(--primary);
+  --primary-hover: #9e3f48;
+  --secondary-soft: #ecd7c8;
+  --error: #b42318;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
   --radius: 0.625rem;
 }
 
