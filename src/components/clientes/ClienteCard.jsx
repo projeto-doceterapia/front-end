@@ -91,9 +91,9 @@ export default function ClienteCard({ cliente, produtos, aoEditar, onInativar, o
               </span>
             )}
           </div>
-          <small>
+          <small className="client-contato">
             {cliente.telefone && (
-              <>
+              <span className="client-contato-links">
                 <a className="client-contact" href={linkTelefone(cliente.telefone)} title={`Ligar para ${cliente.nome}`}>
                   <Phone size={13} aria-hidden="true" />
                   {cliente.telefone}
@@ -102,13 +102,13 @@ export default function ClienteCard({ cliente, produtos, aoEditar, onInativar, o
                   <MessageCircle size={13} aria-hidden="true" />
                   WhatsApp
                 </a>
-              </>
+              </span>
             )}
             {cliente.endereco && (
-              <>
+              <span className="client-endereco" title={cliente.endereco}>
                 <MapPin size={13} aria-hidden="true" />
-                {cliente.endereco}
-              </>
+                <span>{cliente.endereco}</span>
+              </span>
             )}
           </small>
         </div>

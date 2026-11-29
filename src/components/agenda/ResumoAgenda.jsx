@@ -7,9 +7,11 @@ export default function ResumoAgenda({ pedidos, aoConfigurarFarol }) {
 
   return (
     <div className="agenda-stats">
-      <strong>{pedidos.length} <span>Pedidos no período</span></strong>
+      <strong>{pedidos.length} <span>Pedidos no mês</span></strong>
       <i />
       <strong className="orange">{quantidade('AGUARDANDO_SINAL')} <span>Aguardando sinal</span></strong>
+      <i />
+      <strong className="amber">{quantidade('ESPERANDO_FAZER')} <span>Aguardando produção</span></strong>
       <i />
       <strong className="blue">{quantidade('EM_PRODUCAO')} <span>Em produção</span></strong>
       <i />

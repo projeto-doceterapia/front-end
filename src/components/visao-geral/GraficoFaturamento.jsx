@@ -6,7 +6,7 @@ export default function GraficoFaturamento({ faturamentoPorMes }) {
 
   return (
     <section className="painel grafico-faturamento">
-      <div className="titulo"><div><h2>Faturamento mensal x custo x lucro</h2><p>Faturamento pela data de entrega; custo são as compras do mês</p></div></div>
+      <div className="titulo"><div className="titulo-linha"><h2>Faturamento mensal x custo x lucro</h2><p>Faturamento pela data de entrega; custo são as compras do mês</p></div></div>
       <div className="linhas">
         <svg viewBox="0 0 1000 200" preserveAspectRatio="none">
           <g className="eixo-y">

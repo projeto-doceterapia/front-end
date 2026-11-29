@@ -20,17 +20,23 @@ body {
   flex: 1;
 }
 
+/* The menu stays put while the page scrolls; the height undoes the shell zoom so it never outgrows the window. */
 .sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
   width: 235px;
   flex: 0 0 235px;
-  min-height: 100vh;
+  height: calc(100vh / var(--app-zoom, 1));
+  overflow-y: auto;
   background: #5b3528;
   color: #e7dcd8;
 }
 
+/* Same height and border as the topbar, so both bottom lines meet. */
 .sidebar-brand {
   display: flex;
-  height: 69px;
+  height: 49px;
   align-items: center;
   gap: 9px;
   padding: 0 15px;
@@ -38,8 +44,9 @@ body {
 }
 
 .sidebar-brand img {
-  width: 37px;
-  height: 37px;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
   border-radius: 50%;
   object-fit: cover;
   background: #fff;
@@ -50,13 +57,18 @@ body {
   display: block;
 }
 
+.sidebar-brand-texto {
+  min-width: 0;
+  line-height: 1.15;
+}
+
 .sidebar-brand strong {
   color: #fff;
   font-size: 15px;
 }
 
 .sidebar-brand span {
-  margin-top: 1px;
+  margin-top: 0;
   color: #d6c2bb;
   font-size: 12px;
 }
@@ -121,9 +133,10 @@ body {
 
 .sidebar-toggle {
   display: grid;
+  flex: 0 0 32px;
   width: 32px;
   height: 32px;
-  margin: 10px 11px 0 auto;
+  margin-left: auto;
   place-items: center;
   border: 0;
   border-radius: 10px;
@@ -136,9 +149,6 @@ body {
   color: #fff;
 }
 
-.sidebar.recolhida .sidebar-toggle {
-  margin-inline: auto;
-}
 
 .sidebar button:focus-visible {
   outline: 2px solid #fff;
@@ -171,10 +181,21 @@ body {
 
 .sidebar.recolhida .sidebar-brand {
   justify-content: center;
+  gap: 4px;
   padding: 0;
 }
 
-.sidebar.recolhida .sidebar-brand div,
+.sidebar.recolhida .sidebar-brand img {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+}
+
+.sidebar.recolhida .sidebar-toggle {
+  margin-left: 0;
+}
+
+.sidebar.recolhida .sidebar-brand-texto,
 .sidebar.recolhida .sidebar-chevron {
   display: none;
 }

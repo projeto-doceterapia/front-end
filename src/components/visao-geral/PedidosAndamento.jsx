@@ -10,7 +10,7 @@ const status = [
 export default function PedidosAndamento({ pedidosPorStatus }) {
   return (
     <section className="painel">
-      <div className="titulo"><div><h2>Pedidos em andamento</h2><p>Visão rápida da operação</p></div></div>
+      <div className="titulo"><div className="titulo-linha"><h2>Pedidos em andamento</h2><p>Visão rápida da operação</p></div></div>
       <div className="pedidos">
         {status.map(([codigo, classe]) => {
           const total = pedidosPorStatus[codigo] ?? 0

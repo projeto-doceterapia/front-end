@@ -314,9 +314,11 @@ export default function Produtos() {
                 onChange={(e) => setForm({ ...form, descricao: e.target.value })}
               />
             </label>
-            <button className="primary-button" disabled={salvando}>
-              {salvando ? 'Salvando...' : 'Salvar produto'}
-            </button>
+            <div className="catalog-modal-rodape">
+              <button className="primary-button" disabled={salvando}>
+                {salvando ? 'Salvando...' : 'Salvar produto'}
+              </button>
+            </div>
           </form>
         </Modal>
       )}
@@ -328,7 +330,7 @@ export function PageTop({ titulo, subtitulo, acao, aoClicar, children }) {
   return (
     <>
       <div className="catalog-heading">
-        <div>
+        <div className="titulo-linha">
           <h1>{titulo}</h1>
           <p>{subtitulo}</p>
         </div>

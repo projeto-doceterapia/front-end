@@ -92,24 +92,24 @@ export default function Sidebar({ telaAtual, aoNavegar }) {
     <aside className={`sidebar ${compacta ? 'recolhida' : ''}`}>
       <div className="sidebar-brand">
         <img src={logoImage} alt="Logo Doceterapia" />
-        <div>
+        <div className="sidebar-brand-texto">
           <strong>{NOME_NEGOCIO}</strong>
           <span>Confeitaria</span>
         </div>
+        {!estreita && (
+          <button
+            type="button"
+            className="sidebar-toggle"
+            onClick={alternar}
+            aria-expanded={!recolhidoAgora}
+            aria-controls="sidebar-nav"
+            aria-label={recolhidoAgora ? 'Expandir menu' : 'Recolher menu'}
+            title={recolhidoAgora ? 'Expandir menu' : 'Recolher menu'}
+          >
+            {recolhidoAgora ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
+          </button>
+        )}
       </div>
-      {!estreita && (
-        <button
-          type="button"
-          className="sidebar-toggle"
-          onClick={alternar}
-          aria-expanded={!recolhidoAgora}
-          aria-controls="sidebar-nav"
-          aria-label={recolhidoAgora ? 'Expandir menu' : 'Recolher menu'}
-          title={recolhidoAgora ? 'Expandir menu' : 'Recolher menu'}
-        >
-          {recolhidoAgora ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
-        </button>
-      )}
       <nav id="sidebar-nav" className="sidebar-nav" aria-label="Navegação principal">
         {itens.map(({ id, label, icone: Icone, expandido }) => {
           const ativo = telaAtual === id || (id === 'pedidos' && pedidosAtivos)
