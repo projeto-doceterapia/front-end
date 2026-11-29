@@ -16,8 +16,8 @@ describe('ListaPedidos', () => {
 
     expect(screen.getByText('Em produção')).toBeInTheDocument()
     expect(screen.getByText('Aguardando produção')).toBeInTheDocument()
-    expect(screen.getByText('Aguardando pagamento')).toBeInTheDocument()
-    expect(screen.getByText('Pago')).toBeInTheDocument()
+    expect(screen.getByText('Sinal pago, restante pendente')).toBeInTheDocument()
+    expect(screen.getByText('Pago integralmente')).toBeInTheDocument()
     expect(screen.getByText('Pedido sem produtos')).toBeInTheDocument()
   })
 

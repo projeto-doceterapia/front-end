@@ -10,7 +10,7 @@ function pedido(idPedido, dataEntrega) {
 
 function renderizar(farol, pedidos = []) {
   return render(
-    <Calendario pedidos={pedidos} farol={farol} mesExibido={new Date(2026, 10, 1)} dataSelecionada="2026-11-24"
+    <Calendario pedidos={pedidos} periodo={{ de: '2026-11-01', ate: '2026-11-30' }} farol={farol} mesExibido={new Date(2026, 10, 1)} dataSelecionada="2026-11-24"
       aoMudarMes={vi.fn()} aoIrParaHoje={vi.fn()} aoSelecionarData={vi.fn()} />,
   )
 }

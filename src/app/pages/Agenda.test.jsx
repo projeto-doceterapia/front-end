@@ -1,71 +1,99 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import renderComToast from '../../test/renderComToast'
+import useSessao from '../../components/sessao/useSessao'
 import Agenda from './Agenda'
 import api from '../../services/api'
-import { carregarPedidosComRelacionamentos } from '../../services/pedidosConsulta'
 
-vi.mock('../../components/sessao/useSessao', () => ({
-  default: () => ({ perfil: 'DONA', ehDona: true }),
-}))
+vi.mock('../../services/api', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }))
+vi.mock('../../components/sessao/useSessao', () => ({ default: vi.fn() }))
 
-vi.mock('../../services/api', () => ({
-  default: { get: vi.fn(), post: vi.fn(), put: vi.fn() },
-}))
+const PEDIDOS = [
+  { idPedido: 7, nomeCliente: 'Cliente Exemplo', tipoPedido: 'ENCOMENDA', statusPedido: 'EM_PRODUCAO', dataEntrega: '2026-11-18' },
+]
 
-vi.mock('../../services/pedidosConsulta', async (importOriginal) => ({
-  ...(await importOriginal()),
-  carregarPedidosComRelacionamentos: vi.fn(),
-}))
+function responder(pedidos = PEDIDOS) {
+  api.get.mockImplementation((url) => Promise.resolve({ data: url === '/pedidos' ? pedidos : [] }))
+}
 
-const SEM_PEDIDOS = { pedidos: [], pagamentos: [], itens: [] }
+function chamadasPedidos() {
+  return api.get.mock.calls.filter(([url]) => url === '/pedidos').map(([, config]) => config.params)
+}
 
-describe('Agenda - carregamento', () => {
+function renderizar() {
+  useSessao.mockReturnValue({ ehDona: true })
+  renderComToast(<Agenda onNewOrder={vi.fn()} />)
+}
+
+describe('Agenda', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date(2026, 10, 24))
-    vi.clearAllMocks()
-    carregarPedidosComRelacionamentos.mockResolvedValue(SEM_PEDIDOS)
-    api.get.mockImplementation((url) => (
-      url === '/configuracao-farol'
-        ? Promise.resolve({ data: { limiteVerde: 2, limiteAmarelo: 4, limiteVermelho: 6 } })
-        : Promise.resolve({ data: [] })
-    ))
+    vi.setSystemTime(new Date(2026, 10, 16, 10))
   })
 
   afterEach(() => {
     vi.useRealTimers()
+    vi.clearAllMocks()
   })
 
-  it('busca os pedidos do mês exibido e depois o farol', async () => {
-    renderComToast(<Agenda onNewOrder={vi.fn()} />)
-
-    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/configuracao-farol'))
-    expect(carregarPedidosComRelacionamentos).toHaveBeenCalledWith(
-      expect.objectContaining({ de: '2026-11-01', ate: '2026-11-30' }),
-    )
-    expect(api.get).toHaveBeenCalledWith('/produtos')
-  })
-
-  it('busca de novo ao trocar de mês', async () => {
-    renderComToast(<Agenda onNewOrder={vi.fn()} />)
-    await waitFor(() => expect(carregarPedidosComRelacionamentos).toHaveBeenCalledTimes(1))
-
-    fireEvent.click(screen.getByRole('button', { name: /pr[oó]ximo m[eê]s/i }))
-
-    await waitFor(() => expect(carregarPedidosComRelacionamentos).toHaveBeenLastCalledWith(
-      expect.objectContaining({ de: '2026-12-01', ate: '2026-12-31' }),
-    ))
-  })
-
-  it('não consulta o farol quando os pedidos falham', async () => {
-    const erroConsole = vi.spyOn(console, 'error').mockImplementation(() => {})
-    carregarPedidosComRelacionamentos.mockRejectedValue(new Error('offline'))
-    renderComToast(<Agenda onNewOrder={vi.fn()} />)
-
-    await waitFor(() => expect(erroConsole).toHaveBeenCalled())
-    expect(api.get).not.toHaveBeenCalledWith('/configuracao-farol')
+  it('abre com hoje até hoje + 7 sem cancelados', async () => {
+    responder()
+    renderizar()
+    expect(await screen.findByText('1 pedido')).toBeInTheDocument()
+    expect(chamadasPedidos()).toEqual([{ de: '2026-11-16', ate: '2026-11-23', status: 'ORCAMENTO,AGUARDANDO_SINAL,ESPERANDO_FAZER,EM_PRODUCAO,AGUARDANDO_ENTREGA,ENTREGUE' }])
+    expect(screen.getByText('Pedidos no período')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Novo Pedido' })).toBeInTheDocument()
-    erroConsole.mockRestore()
+  })
+
+  it('mostra carregamento', () => {
+    api.get.mockReturnValue(new Promise(() => {}))
+    renderizar()
+    expect(screen.getByText('Carregando pedidos...')).toHaveAttribute('role', 'status')
+    expect(document.querySelector('.agenda-layout')).toHaveAttribute('aria-busy', 'true')
+  })
+
+  it('mostra erro distinto do vazio', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    api.get.mockImplementation((url) => url === '/pedidos' ? Promise.reject(new Error('Network Error')) : Promise.resolve({ data: [] }))
+    renderizar()
+    expect(await screen.findByText(/^Não foi possível carregar os pedidos/)).toHaveAttribute('role', 'alert')
+    expect(screen.queryByText(/Nenhum pedido com entrega/)).not.toBeInTheDocument()
+  })
+
+  it('marca os dias fora do período carregado', async () => {
+    responder()
+    renderizar()
+    await screen.findByText('1 pedido')
+    expect(screen.getByRole('button', { name: '15, dia fora do período carregado' })).toHaveClass('outside-range')
+    expect(screen.queryByRole('button', { name: '16, dia fora do período carregado' })).not.toBeInTheDocument()
+  })
+
+  it('carrega o mês exibido sob demanda', async () => {
+    responder()
+    renderizar()
+    await screen.findByText('1 pedido')
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo mês' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Carregar este mês' }))
+    await waitFor(() => expect(chamadasPedidos()).toHaveLength(2))
+    expect(chamadasPedidos()[1]).toEqual({ de: '2026-12-01', ate: '2026-12-31', status: 'ORCAMENTO,AGUARDANDO_SINAL,ESPERANDO_FAZER,EM_PRODUCAO,AGUARDANDO_ENTREGA,ENTREGUE' })
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Carregar este mês' })).not.toBeInTheDocument())
+  })
+
+  it('descarta a resposta de um filtro antigo', async () => {
+    let responderAntigo
+    api.get.mockImplementation((url, config) => {
+      if (url !== '/pedidos') return Promise.resolve({ data: [] })
+      if (config.params.de === '2026-11-16') return new Promise((resolve) => { responderAntigo = resolve })
+      return Promise.resolve({ data: [{ ...PEDIDOS[0], idPedido: 8, nomeCliente: 'Cliente Novo', dataEntrega: '2026-12-02' }] })
+    })
+    renderizar()
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo mês' }))
+    fireEvent.change(screen.getByLabelText('De'), { target: { value: '2026-12-01' } })
+    fireEvent.change(screen.getByLabelText('Até'), { target: { value: '2026-12-31' } })
+    fireEvent.submit(screen.getByRole('form', { name: 'Filtrar pedidos por período' }))
+    expect(await screen.findByText('Cliente Novo')).toBeInTheDocument()
+    responderAntigo({ data: PEDIDOS })
+    await Promise.resolve()
+    expect(screen.queryByText('Cliente Exemplo')).not.toBeInTheDocument()
   })
 })

@@ -1,5 +1,6 @@
 import { CalendarDays, Eye, MessageSquare, UserRound } from 'lucide-react'
 import AcaoAvancarFase from './AcaoAvancarFase'
+import IndicadorFaltaInsumo from './IndicadorFaltaInsumo'
 import { codigoPedido, dataPedido, formatarData, nomeCliente, produtosDoPedido, textoStatus, textoStatusPagamento } from './pedidoUtils'
 import { destaquePrazo } from './producaoUtils'
 
@@ -26,6 +27,7 @@ export default function PedidoProducaoCard({ pedido, clientes, itens, produtos, 
           <span className={`order-status status-${String(status || '').toLowerCase()}`}>{status === 'AGUARDANDO_SINAL' ? 'Aguardando sinal — não produzir' : textoStatus(status)}</span>
           {destaque && <span className="order-highlight">{destaque}</span>}
           {mostrarPagamento && pagamento?.statusPagamento === 'PAGO_INTEGRAL' && <span className="order-highlight paid-tag">Pago</span>}
+          <IndicadorFaltaInsumo pedido={pedido} />
         </div>
         <h2>{linhasProduto.join(', ') || pedido.tipoPedido || 'Pedido sem produtos'}</h2>
         <div className="production-order-meta">

@@ -1,5 +1,6 @@
 import { Eye, Pencil } from 'lucide-react'
 import { podeCancelar } from './fluxoPedido'
+import IndicadorFaltaInsumo from './IndicadorFaltaInsumo'
 import { codigoPedido, dinheiro, formatarData, nomeCliente, pagamentoDoPedido, produtosDoPedido, situacaoPagamento, textoStatus, textoStatusPagamento, totalPedido, valorPago } from './pedidoUtils'
 
 export default function TabelaHistoricoPedidos({ pedidos, clientes, itens, produtos, pagamentos, ehDona = true, onAbrir, onEditar }) {
@@ -39,7 +40,7 @@ export default function TabelaHistoricoPedidos({ pedidos, clientes, itens, produ
                     <small>Pago {dinheiro(pago)} de {dinheiro(total)}</small>
                   </td>
                 )}
-                <td><span className={`order-status status-${String(pedido.statusPedido || '').toLowerCase()}`}>{textoStatus(pedido.statusPedido)}</span></td>
+                <td><span className={`order-status status-${String(pedido.statusPedido || '').toLowerCase()}`}>{textoStatus(pedido.statusPedido)}</span><IndicadorFaltaInsumo pedido={pedido} /></td>
                 {ehDona && <td><span className="payment-method">{textoStatusPagamento(pagamento?.statusPagamento)}</span></td>}
                 <td>
                   <div className="history-actions">
