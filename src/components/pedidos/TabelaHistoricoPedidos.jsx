@@ -1,5 +1,4 @@
 import { Eye, Pencil } from 'lucide-react'
-import BotaoWhatsAppPedido from './BotaoWhatsAppPedido'
 import { podeCancelar } from './fluxoPedido'
 import IndicadorFaltaInsumo from './IndicadorFaltaInsumo'
 import { codigoPedido, dinheiro, formatarData, nomeCliente, pagamentoDoPedido, produtosDoPedido, situacaoPagamento, textoStatus, textoStatusPagamento, totalPedido, valorPago } from './pedidoUtils'
@@ -46,7 +45,6 @@ export default function TabelaHistoricoPedidos({ pedidos, clientes, itens, produ
                 <td>
                   <div className="history-actions">
                     <button className="history-edit" type="button" aria-label={`Ver pedido ${codigo}`} title={`Ver pedido ${codigo}`} onClick={() => onAbrir(pedido)}><Eye size={16} aria-hidden="true" /></button>
-                    <BotaoWhatsAppPedido nomeCliente={nomeCliente(pedido, clientes)} telefoneCliente={pedido.telefoneCliente} />
                     {podeCancelar(pedido.statusPedido) && <button className="history-edit" type="button" aria-label={`Editar pedido ${codigo}`} title={`Editar pedido ${codigo}`} onClick={() => onEditar(pedido)}><Pencil size={15} aria-hidden="true" /></button>}
                   </div>
                 </td>

@@ -444,10 +444,12 @@
 .order-whatsapp:hover { background: var(--secondary); }
 .order-whatsapp:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
-.agenda-order-cliente,
-.pedido-contato {
+.agenda-order-cliente {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
+
+.pedido-dados .pedido-contato-linha { align-items: center; }
+.pedido-contato { display: flex; align-items: center; gap: 8px; }
