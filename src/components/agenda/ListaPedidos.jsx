@@ -1,4 +1,5 @@
 import { Clock3, MapPin } from 'lucide-react'
+import BotaoWhatsAppPedido from '../pedidos/BotaoWhatsAppPedido'
 import { STATUS_PAGAMENTO, STATUS_PEDIDO } from '../pedidos/pedidoUtils'
 import { codigoPedido, dinheiro, plural } from '../formatos'
 
@@ -29,7 +30,7 @@ function Pedido({ pedido, pagamento, itens, produtos, mostrarValores }) {
     <article className="agenda-order">
       <div className="order-tags"><span>{codigoPedido(pedido.idPedido)}</span><b className={classe}>{STATUS_PEDIDO[pedido.statusPedido] ?? pedido.statusPedido}</b></div>
       <p>{nomesProdutos.join(', ') || 'Pedido sem produtos'}</p>
-      <small>Cliente: {pedido.nomeCliente}</small>
+      <div className="agenda-order-cliente"><small>Cliente: {pedido.nomeCliente}</small><BotaoWhatsAppPedido nomeCliente={pedido.nomeCliente} telefoneCliente={pedido.telefoneCliente} /></div>
       <small><Clock3 size={11} /> Entrega em {formatarData(pedido.dataEntrega)}</small>
       <small><MapPin size={11} /> {pedido.formaEntrega === 'ENTREGA' ? pedido.enderecoEntrega : 'Retirada'}</small>
       {mostrarValores && <div className="order-total"><span>Total</span><strong>{dinheiro(total)}</strong><span className={classe}>{pagamento?.statusPagamento ? STATUS_PAGAMENTO[pagamento.statusPagamento] ?? pagamento.statusPagamento : STATUS_PEDIDO[pedido.statusPedido] ?? pedido.statusPedido}</span></div>}

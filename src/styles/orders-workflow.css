@@ -430,3 +430,26 @@
 .pagamento-registro legend { padding: 0 4px; font-weight: 600; }
 .pagamento-registro button { justify-self: start; }
 .pagamento-a-receber { color: var(--foreground); font-weight: 600; }
+
+.order-whatsapp {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--primary);
+}
+
+.order-whatsapp:hover { background: var(--secondary); }
+.order-whatsapp:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.agenda-order-cliente {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pedido-dados .pedido-contato-linha { align-items: center; }
+.pedido-contato { display: flex; align-items: center; gap: 8px; }

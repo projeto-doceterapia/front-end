@@ -46,6 +46,18 @@ describe('DetalhePedido', () => {
     expect(screen.getByRole('heading', { name: 'Pedido #0042' })).toHaveFocus()
   })
 
+  it('mostra o contato com o atalho do WhatsApp quando há telefone', () => {
+    renderizar({ ...PEDIDO, telefoneCliente: '+55 11 90000-0001' })
+    expect(screen.getByRole('dialog', { name: 'Pedido #0042' })).toHaveTextContent('+55 11 90000-0001')
+    expect(screen.getByRole('link', { name: 'Conversar no WhatsApp com Cliente Exemplo' })).toHaveAttribute('href', 'https://wa.me/5511900000001')
+  })
+
+  it('sem linha de contato quando não há telefone', () => {
+    renderizar()
+    expect(screen.queryByText('Contato')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /WhatsApp/ })).not.toBeInTheDocument()
+  })
+
   it('sem ações em pedido finalizado', () => {
     renderizar({ ...PEDIDO, statusPedido: 'ENTREGUE' })
     expect(screen.queryByRole('button', { name: 'Editar pedido' })).not.toBeInTheDocument()
