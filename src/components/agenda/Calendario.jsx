@@ -19,7 +19,7 @@ function legendaFarol(farol) {
   )
 }
 
-export default function Calendario({ pedidos, periodo, farol, mesExibido, dataSelecionada, aoMudarMes, aoIrParaHoje, aoSelecionarData }) {
+export default function Calendario({ pedidos, farol, mesExibido, dataSelecionada, aoMudarMes, aoIrParaHoje, aoSelecionarData }) {
   const ano = mesExibido.getFullYear()
   const mes = mesExibido.getMonth()
   const primeiroDia = new Date(ano, mes, 1).getDay()
@@ -58,11 +58,10 @@ export default function Calendario({ pedidos, periodo, farol, mesExibido, dataSe
           const data = dataISO(ano, mes, dia)
           const nivel = nivelFarol(pedidosDia.length, farol)
           const selecionado = dataSelecionada === data
-          const foraDoPeriodo = data < periodo.de || data > periodo.ate
-          const classe = `calendar-day ${nivel ? NIVEIS_FAROL[nivel].classe : 'neutral'}${selecionado ? ' selected' : ''}${data === hojeISO ? ' today' : ''}${foraDoPeriodo ? ' outside-range' : ''}`
+          const classe = `calendar-day ${nivel ? NIVEIS_FAROL[nivel].classe : 'neutral'}${selecionado ? ' selected' : ''}${data === hojeISO ? ' today' : ''}`
 
           return (
-            <button type="button" className={classe} onClick={() => aoSelecionarData(data)} aria-pressed={selecionado} aria-current={data === hojeISO ? 'date' : undefined} aria-label={foraDoPeriodo ? `${dia}, dia fora do período carregado` : undefined} key={data}>
+            <button type="button" className={classe} onClick={() => aoSelecionarData(data)} aria-pressed={selecionado} aria-current={data === hojeISO ? 'date' : undefined} key={data}>
               <span className="day-number">{dia}</span>
               {!!pedidosDia.length && (
                 <span className="day-order">

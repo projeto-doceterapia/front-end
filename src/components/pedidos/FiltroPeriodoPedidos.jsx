@@ -1,12 +1,12 @@
 import { useId, useState } from 'react'
-import { formatarDataCompleta, STATUS_AGENDA, validarFiltro } from './filtrosUtils'
+import { formatarDataCompleta, validarFiltro } from './filtrosUtils'
 
 export default function FiltroPeriodoPedidos(props) {
   const { filtro } = props
   return <FormularioPeriodo key={`${filtro.de}|${filtro.ate}|${filtro.status.join(',')}`} {...props} />
 }
 
-function FormularioPeriodo({ filtro, opcoesStatus = [], exigeStatus = false, opcaoCancelados = false, carregando = false, onAplicar, onRestaurar }) {
+function FormularioPeriodo({ filtro, opcoesStatus = [], exigeStatus = false, carregando = false, onAplicar, onRestaurar }) {
   const [rascunho, setRascunho] = useState(filtro)
   const [erro, setErro] = useState('')
   const id = useId()
@@ -35,12 +35,6 @@ function FormularioPeriodo({ filtro, opcoesStatus = [], exigeStatus = false, opc
         <input id={`${id}-de`} type="date" value={rascunho.de} onChange={(evento) => alterar('de', evento.target.value)} aria-describedby={descricao} aria-invalid={!!erro} />
         <label htmlFor={`${id}-ate`}>Até</label>
         <input id={`${id}-ate`} type="date" value={rascunho.ate} onChange={(evento) => alterar('ate', evento.target.value)} aria-describedby={descricao} aria-invalid={!!erro} />
-        {opcaoCancelados && (
-          <label className="period-filter-check">
-            <input type="checkbox" checked={!rascunho.status.length} onChange={(evento) => alterar('status', evento.target.checked ? [] : STATUS_AGENDA)} />
-            Incluir cancelados
-          </label>
-        )}
       </div>
       {opcoesStatus.length > 0 && (
         <fieldset className="period-filter-stages" aria-describedby={descricao}>

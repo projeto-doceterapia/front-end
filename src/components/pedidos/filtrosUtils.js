@@ -14,11 +14,6 @@ export function somarDias(dataIso, dias) {
   return formatarData(new Date(data.getFullYear(), data.getMonth(), data.getDate() + dias))
 }
 
-export function filtroAberturaAgenda(hoje = new Date()) {
-  const de = dataISO(hoje)
-  return { de, ate: somarDias(de, 7), status: STATUS_AGENDA }
-}
-
 export function filtroAberturaProducao(hoje = new Date()) {
   const base = dataISO(hoje)
   return { de: somarDias(base, -30), ate: somarDias(base, 7), status: STATUS_PRODUCAO }
@@ -35,11 +30,6 @@ export function filtroDoMes(mes, status) {
     ate: formatarData(new Date(mes.getFullYear(), mes.getMonth() + 1, 0)),
     status,
   }
-}
-
-export function periodoCobreMes({ de, ate }, mes) {
-  const doMes = filtroDoMes(mes, [])
-  return de <= doMes.de && ate >= doMes.ate
 }
 
 export function validarFiltro({ de, ate, status }, { exigeStatus = false } = {}) {
