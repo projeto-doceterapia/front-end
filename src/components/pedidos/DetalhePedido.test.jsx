@@ -116,5 +116,13 @@ describe('DetalhePedido', () => {
     expect(screen.getByRole('dialog')).not.toHaveTextContent('R$')
     expect(screen.queryByRole('region', { name: 'Pagamento' })).not.toBeInTheDocument()
     expect(screen.getByText(/Bolo de cenoura/)).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Sinal' })).toHaveTextContent('Recebido em 10/11/2026 via Pix')
+  })
+
+  it('a DONA vê o pagamento completo e não a seção de sinal', () => {
+    renderizar()
+
+    expect(screen.getByRole('region', { name: 'Pagamento' })).toHaveTextContent('R$')
+    expect(screen.queryByRole('region', { name: 'Sinal' })).not.toBeInTheDocument()
   })
 })
