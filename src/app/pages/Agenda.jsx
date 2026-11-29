@@ -7,6 +7,8 @@ import ConfiguracaoFarol from '../../components/agenda/ConfiguracaoFarol'
 import useSessao from '../../components/sessao/useSessao'
 import api from '../../services/api'
 import FiltroPeriodoPedidos from '../../components/pedidos/FiltroPeriodoPedidos'
+import PainelPedido from '../../components/pedidos/PainelPedido'
+import { substituirPedido } from '../../components/pedidos/pedidoUtils'
 import useRecortePedidos from '../../components/pedidos/useRecortePedidos'
 import { dataISO, filtroAberturaAgenda, filtroDoMes, formatarDataCompleta, periodoCobreMes } from '../../components/pedidos/filtrosUtils'
 
@@ -14,8 +16,10 @@ export default function Agenda({ onNewOrder }) {
   const hoje = new Date()
   const { ehDona } = useSessao()
   const recorte = useRecortePedidos(filtroAberturaAgenda)
-  const { pedidos, itens, pagamentos, carregando, erro } = recorte
+  const { pedidos, setPedidos, itens, pagamentos, carregando, erro } = recorte
   const [produtos, setProdutos] = useState([])
+  const [clientes, setClientes] = useState([])
+  const [idPedidoAberto, setIdPedidoAberto] = useState(null)
   const [farol, setFarol] = useState(null)
   const [mostrarFarol, setMostrarFarol] = useState(false)
   const [dadosFarol, setDadosFarol] = useState({ limiteVerde: '', limiteAmarelo: '', limiteVermelho: '' })
@@ -28,6 +32,10 @@ export default function Agenda({ onNewOrder }) {
     api.get('/produtos')
       .then((resposta) => setProdutos(resposta.data || []))
       .catch((falha) => console.error('Não foi possível carregar os produtos:', falha))
+    // The order detail names the client and offers the client list when editing.
+    api.get('/clientes')
+      .then((resposta) => setClientes(resposta.data || []))
+      .catch((falha) => console.error('Não foi possível carregar os clientes:', falha))
     api.get('/configuracao-farol')
       .then((resposta) => setFarol(resposta.data))
       .catch(() => setFarol(null))
@@ -94,6 +102,11 @@ export default function Agenda({ onNewOrder }) {
   })
 
   const mesCoberto = periodoCobreMes(recorte.filtro, mesExibido)
+  const pedidoAberto = pedidos.find((pedido) => pedido.idPedido === idPedidoAberto)
+
+  function atualizarNaLista(atualizado) {
+    setPedidos((atuais) => substituirPedido(atuais, atualizado))
+  }
 
   return (
     <main className="agenda-page">
@@ -134,8 +147,21 @@ export default function Agenda({ onNewOrder }) {
           produtos={produtos}
           dataSelecionada={dataSelecionada}
           mostrarValores={ehDona}
+          onVerPedido={(pedido) => setIdPedidoAberto(pedido.idPedido)}
         />
       </section>
+      {pedidoAberto && (
+        <PainelPedido
+          pedido={pedidoAberto}
+          modoInicial="detalhe"
+          clientes={clientes}
+          itens={itens}
+          produtos={produtos}
+          pagamentos={pagamentos}
+          onFechar={() => setIdPedidoAberto(null)}
+          onPedidoAtualizado={atualizarNaLista}
+        />
+      )}
       {mostrarFarol && <ConfiguracaoFarol dados={dadosFarol} aoAlterar={alterarFarol} aoSalvar={salvarFarol} aoFechar={() => setMostrarFarol(false)} salvando={salvandoFarol} erro={erroFarol} />}
     </main>
   )

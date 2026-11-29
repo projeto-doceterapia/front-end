@@ -116,6 +116,10 @@ button {
   color: #965600;
 }
 
+.agenda-stats .amber {
+  color: #7a4600;
+}
+
 .agenda-stats .blue {
   color: #1164c1;
 }
@@ -424,6 +428,15 @@ button {
 .order-total .signal {
   background: none;
   color: #9e5100;
+}
+
+.agenda-order-ver {
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .order-total .delivery {
