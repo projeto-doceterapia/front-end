@@ -8,7 +8,7 @@
 }
 
 .usuarios-lista {
-  padding: 16px 22px 0;
+  padding: var(--space-3) 22px 0;
   color: var(--muted-foreground);
   font-size: 0.875rem;
 }
@@ -19,7 +19,7 @@
 
 .usuarios-lista ul {
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -30,7 +30,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 12px;
+  padding: var(--space-2) 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
@@ -62,7 +62,7 @@
   float: left;
   width: 100%;
   padding: 0;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
   color: var(--foreground);
   font-size: 1rem;
   font-weight: 700;
@@ -84,7 +84,7 @@
   padding: 0 12px;
   border: 1px solid var(--field-border);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--card);
   color: var(--foreground);
   font: inherit;
   font-weight: 400;
@@ -96,7 +96,7 @@
 }
 
 .usuarios-senha input {
-  padding-right: 48px;
+  padding-right: var(--space-6);
 }
 
 .usuarios-ver-senha {

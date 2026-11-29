@@ -7,7 +7,7 @@
   align-items: center;
   padding: 0.2rem 0.5rem;
   border-radius: 0.625rem;
-  background: #f6eee8;
+  background: var(--background);
   color: #734532;
   font-size: 0.875rem;
   line-height: 1;
@@ -15,7 +15,7 @@
 
 .badge-aviso.alerta {
   background: #fff2f3;
-  color: #b42318;
+  color: var(--error);
 }
 
 .ficha-tecnica {
@@ -45,7 +45,7 @@
 }
 
 .ficha-estado.erro {
-  color: #ab444e;
+  color: var(--primary-hover);
 }
 
 .margem-origem {
@@ -66,10 +66,10 @@
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.375rem 0.625rem;
-  border: 1px solid #ead3c4;
+  border: 1px solid var(--secondary-soft);
   border-radius: 0.625rem;
-  background: #fff;
-  color: #59677e;
+  background: var(--card);
+  color: var(--muted-foreground);
   font-size: 0.875rem;
 }
 
@@ -92,9 +92,9 @@
   gap: 0.625rem;
   margin-top: 0.5rem;
   padding: 0.625rem;
-  border: 1px solid #ead3c4;
+  border: 1px solid var(--secondary-soft);
   border-radius: 0.625rem;
-  background: #fff;
+  background: var(--card);
 }
 
 .ficha-linhas .ficha-form {
@@ -108,14 +108,14 @@
 .dialogo-campos .campo {
   display: grid;
   gap: 0.3rem;
-  color: #5b677b;
+  color: var(--muted-foreground);
   font-size: 0.875rem;
 }
 
 .ficha-form label,
 .catalog-form .campo > label,
 .dialogo-campos .campo > label {
-  color: #5b677b;
+  color: var(--muted-foreground);
   font-size: 0.875rem;
 }
 
@@ -140,7 +140,7 @@
 }
 
 .campo-erro {
-  color: #b42318;
+  color: var(--error);
   font-size: 0.875rem;
 }
 
@@ -177,7 +177,7 @@
   align-items: center;
   gap: 0.75rem;
   margin: 0 0 0.75rem;
-  color: #b42318;
+  color: var(--error);
   font-size: 0.875rem;
 }
 
