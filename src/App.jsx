@@ -12,14 +12,23 @@ import HistoricoPedidos from './app/pages/HistoricoPedidos'
 import AppTopbar from './components/AppTopbar'
 import Sidebar from './components/Sidebar'
 import useSessao from './components/sessao/useSessao'
+import { RASCUNHO_VAZIO, rascunhoVazio } from './components/pedido/rascunhoPedido'
+import { detectarCampoCliente } from './components/pedidos/clientePickerUtils'
 
 function App() {
   const { usuario, carregando } = useSessao()
   const [tela, setTela] = useState('agenda')
   const [origemPedido, setOrigemPedido] = useState('agenda')
+  const [rascunho, setRascunho] = useState(RASCUNHO_VAZIO)
+  const [rascunhoRecuperado, setRascunhoRecuperado] = useState(null)
+  const [retornoPedido, setRetornoPedido] = useState(null)
 
-  if (!usuario && tela !== 'agenda') {
+  // The order draft lives only in memory, so logging out discards it.
+  if (!usuario && (tela !== 'agenda' || rascunho !== RASCUNHO_VAZIO || retornoPedido)) {
     setTela('agenda')
+    setRascunho(RASCUNHO_VAZIO)
+    setRascunhoRecuperado(null)
+    setRetornoPedido(null)
   }
 
   if (carregando) {
@@ -30,41 +39,79 @@ function App() {
     return <Login />
   }
 
+  function abrirPedido(origem) {
+    if (tela !== 'pedido') setRascunhoRecuperado(rascunhoVazio(rascunho) ? null : rascunho)
+    setOrigemPedido(origem)
+    setTela('pedido')
+  }
+
   function navegar(id) {
+    setRetornoPedido(null)
     if (id === 'pedidos' || id === 'registrar-pedido') {
-      setOrigemPedido('agenda')
-      setTela('pedido')
+      abrirPedido('agenda')
       return
     }
     setTela(id)
   }
 
-  function criarPedido(origem) {
-    setOrigemPedido(origem)
+  function pedirNovoCliente(texto) {
+    setRetornoPedido({ prefill: detectarCampoCliente(texto) })
+    setTela('clientes')
+  }
+
+  function voltarAoPedido(cliente) {
+    setRetornoPedido(null)
+    setRascunhoRecuperado(null)
+    setRascunho((atual) => ({ ...atual, cliente, textoCliente: cliente ? cliente.nome : atual.textoCliente }))
     setTela('pedido')
+  }
+
+  function descartarRascunho() {
+    setRascunho(RASCUNHO_VAZIO)
+    setRascunhoRecuperado(null)
+  }
+
+  function concluirPedido() {
+    descartarRascunho()
+    setTela(origemPedido)
   }
 
   function renderizarTela() {
     if (tela === 'agenda') {
-      return <Agenda onNewOrder={() => criarPedido('agenda')} />
+      return <Agenda onNewOrder={() => abrirPedido('agenda')} />
     }
 
     if (tela === 'pedido') {
-      return <Pedido onBack={() => setTela(origemPedido)} />
+      return (
+        <Pedido
+          rascunho={rascunho}
+          onRascunhoChange={setRascunho}
+          avisoRecuperado={rascunhoRecuperado !== null && rascunhoRecuperado === rascunho}
+          onFecharAviso={() => setRascunhoRecuperado(null)}
+          onComecarDoZero={descartarRascunho}
+          onNovoCliente={pedirNovoCliente}
+          onBack={() => setTela(origemPedido)}
+          onConcluido={concluirPedido}
+        />
+      )
     }
 
-    if (tela === 'producao') return <Producao onNewOrder={() => criarPedido('producao')} />
-    if (tela === 'historico-pedidos') return <HistoricoPedidos onNewOrder={() => criarPedido('historico-pedidos')} />
+    if (tela === 'producao') return <Producao onNewOrder={() => abrirPedido('producao')} />
+    if (tela === 'historico-pedidos') return <HistoricoPedidos onNewOrder={() => abrirPedido('historico-pedidos')} />
 
     if (tela === 'visao-geral') {
       return <VisaoGeral />
     }
 
     if (tela === 'produtos') return <Produtos />
-    if (tela === 'clientes') return <Clientes />
+    if (tela === 'clientes') {
+      return retornoPedido
+        ? <Clientes novoClientePedido={retornoPedido.prefill} onClienteCriado={voltarAoPedido} onCancelarNovoCliente={() => voltarAoPedido(null)} />
+        : <Clientes />
+    }
     if (tela === 'estoque') return <Estoque />
 
-    return <Agenda onNewOrder={() => criarPedido('agenda')} />
+    return <Agenda onNewOrder={() => abrirPedido('agenda')} />
   }
 
   return (
