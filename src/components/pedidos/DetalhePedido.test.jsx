@@ -110,11 +110,10 @@ describe('DetalhePedido', () => {
     expect(onFechar).toHaveBeenCalled()
   })
 
-  it('a FUNCIONARIA não vê valores dos itens nem o pagamento', () => {
+  it('a FUNCIONARIA vê valores dos itens e o pagamento completo', () => {
     renderizar(PEDIDO, { ehDona: false })
 
-    expect(screen.getByRole('dialog')).not.toHaveTextContent('R$')
-    expect(screen.queryByRole('region', { name: 'Pagamento' })).not.toBeInTheDocument()
-    expect(screen.getByText(/Bolo de cenoura/)).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Itens' })).toHaveTextContent('R$ 80,00')
+    expect(screen.getByRole('region', { name: 'Pagamento' })).toHaveTextContent('Sinal (50%)R$ 40,00')
   })
 })

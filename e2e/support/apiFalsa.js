@@ -52,6 +52,16 @@ export async function simularApi(page, { logado = false, loginValido = true, dad
     if (dados === 'exemplo' && pathname === '/clientes' && rota.request().method() === 'POST') {
       return rota.fulfill({ status: 201, json: { ...rota.request().postDataJSON(), idCliente: 99 } })
     }
+    const sinal = pathname.match(/^\/pagamentos\/(\d+)\/registrar-sinal$/)
+    if (dados === 'exemplo' && sinal && rota.request().method() === 'PATCH') {
+      const [pagamento] = respostaExemplo(new URL(`${API}/pagamentos?pedidoId=${sinal[1]}`))
+      const { formaPagamento, dataPagamento } = rota.request().postDataJSON()
+      const hoje = new Date().toISOString().slice(0, 10)
+      return rota.fulfill({
+        status: 200,
+        json: { ...pagamento, formaPagamentoSinal: formaPagamento, dataPagamentoSinal: dataPagamento || hoje, statusPagamento: 'AGUARDANDO_PAGAMENTO' },
+      })
+    }
     if (dados === 'exemplo' && rota.request().method() === 'GET') {
       const resposta = respostaExemplo(url)
       if (resposta !== undefined) return rota.fulfill({ status: 200, json: resposta })

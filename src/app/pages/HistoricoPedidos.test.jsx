@@ -134,14 +134,14 @@ describe('HistoricoPedidos', () => {
     expect(screen.queryByRole('button', { name: 'Editar pedido #0042' })).not.toBeInTheDocument()
   })
 
-  it('a FUNCIONARIA não vê valores nem pagamento', async () => {
+  it('a FUNCIONARIA vê valor e pagamento', async () => {
     responder()
     useSessao.mockReturnValue({ ehDona: false })
     render(<ToastProvider><HistoricoPedidos onNewOrder={vi.fn()} /></ToastProvider>)
     const linha = (await screen.findByRole('button', { name: 'Ver pedido #0042' })).closest('tr')
 
-    expect(screen.queryByRole('columnheader', { name: 'Valor' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('columnheader', { name: 'Pagamento' })).not.toBeInTheDocument()
-    expect(linha).not.toHaveTextContent('R$')
+    expect(screen.getByRole('columnheader', { name: 'Valor' })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Pagamento' })).toBeInTheDocument()
+    expect(linha).toHaveTextContent('R$')
   })
 })

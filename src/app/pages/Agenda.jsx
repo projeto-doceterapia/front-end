@@ -134,7 +134,7 @@ export default function Agenda({ onNewOrder }) {
           itens={itens}
           produtos={produtos}
           dataSelecionada={dataSelecionada}
-          mostrarValores={ehDona}
+          mostrarTotalDia={ehDona}
           onVerPedido={(pedido) => setIdPedidoAberto(pedido.idPedido)}
         />
       </section>
