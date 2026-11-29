@@ -468,6 +468,7 @@
   justify-content: space-between;
   gap: 8px;
 }
+.agenda-order-cliente small { color: #5d6674; font-size: 0.875rem; }
 
 .pedido-dados .pedido-contato-linha { align-items: center; }
 .pedido-contato { display: flex; align-items: center; gap: 8px; }
