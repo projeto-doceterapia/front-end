@@ -102,7 +102,7 @@
   width: 2.75rem;
   height: 2.75rem;
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
   object-fit: contain;
 }
 
@@ -209,7 +209,7 @@
 
     @bottom-center {
       content: 'Página ' counter(page);
-      color: #4A4A4A;
+      color: var(--foreground);
       font-size: 9pt;
     }
   }
@@ -224,12 +224,12 @@
   .app-shell {
     display: block;
     zoom: 1;
-    background: #fff;
+    background: var(--card);
   }
 
   .app-content { margin: 0; padding: 0; }
 
-  body { background: #fff; }
+  body { background: var(--card); }
 
   .relatorio {
     max-width: none;

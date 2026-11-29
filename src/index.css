@@ -29,8 +29,8 @@ body {
   flex: 0 0 235px;
   height: calc(100vh / var(--app-zoom, 1));
   overflow-y: auto;
-  background: #5b3528;
-  color: #e7dcd8;
+  background: var(--accent);
+  color: var(--secondary);
 }
 
 /* Same height and border as the topbar, so both bottom lines meet. */
@@ -38,8 +38,8 @@ body {
   display: flex;
   height: 49px;
   align-items: center;
-  gap: 9px;
-  padding: 0 15px;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
   border-bottom: 1px solid #795347;
 }
 
@@ -49,7 +49,7 @@ body {
   flex: 0 0 32px;
   border-radius: 50%;
   object-fit: cover;
-  background: #fff;
+  background: var(--card);
 }
 
 .sidebar-brand strong,
@@ -63,7 +63,7 @@ body {
 }
 
 .sidebar-brand strong {
-  color: #fff;
+  color: var(--primary-foreground);
   font-size: 15px;
 }
 
@@ -76,7 +76,7 @@ body {
 .sidebar-nav {
   display: grid;
   gap: 2px;
-  padding: 17px 11px;
+  padding: var(--space-3) 12px;
 }
 
 .sidebar-item {
@@ -98,7 +98,7 @@ body {
 .sidebar-item:hover,
 .sidebar-item.active {
   background: #db898f;
-  color: #fff;
+  color: var(--primary-foreground);
 }
 
 .sidebar-chevron {
@@ -107,15 +107,15 @@ body {
 
 .sidebar-submenu {
   display: grid;
-  gap: 4px;
-  margin: 3px 0 5px 8px;
-  padding: 4px 0 4px 12px;
+  gap: var(--space-1);
+  margin: 3px 0 var(--space-1) var(--space-2);
+  padding: var(--space-1) 0 var(--space-1) 12px;
   border-left: 1px solid #765247;
 }
 .sidebar-submenu button {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   min-height: 28px;
   padding: 0;
   border: 0;
@@ -128,7 +128,7 @@ body {
 }
 .sidebar-submenu button:hover,
 .sidebar-submenu button.active {
-  color: #fff;
+  color: var(--primary-foreground);
 }
 
 .sidebar-toggle {
@@ -146,12 +146,12 @@ body {
 
 .sidebar-toggle:hover {
   background: #795347;
-  color: #fff;
+  color: var(--primary-foreground);
 }
 
 
 .sidebar button:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--card);
   outline-offset: 2px;
 }
 
@@ -161,7 +161,7 @@ body {
   place-content: center;
   justify-items: center;
   gap: 10px;
-  color: #5b3528;
+  color: var(--accent);
   text-align: center;
 }
 
@@ -171,7 +171,7 @@ body {
 }
 
 .section-placeholder p {
-  color: #5e6773;
+  color: var(--muted-foreground);
 }
 
 .sidebar.recolhida {
@@ -181,7 +181,7 @@ body {
 
 .sidebar.recolhida .sidebar-brand {
   justify-content: center;
-  gap: 4px;
+  gap: var(--space-1);
   padding: 0;
 }
 
