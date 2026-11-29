@@ -110,19 +110,10 @@ describe('DetalhePedido', () => {
     expect(onFechar).toHaveBeenCalled()
   })
 
-  it('a FUNCIONARIA não vê valores dos itens nem o pagamento', () => {
+  it('a FUNCIONARIA vê valores dos itens e o pagamento completo', () => {
     renderizar(PEDIDO, { ehDona: false })
 
-    expect(screen.getByRole('dialog')).not.toHaveTextContent('R$')
-    expect(screen.queryByRole('region', { name: 'Pagamento' })).not.toBeInTheDocument()
-    expect(screen.getByText(/Bolo de cenoura/)).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Sinal' })).toHaveTextContent('Recebido em 10/11/2026 via Pix')
-  })
-
-  it('a DONA vê o pagamento completo e não a seção de sinal', () => {
-    renderizar()
-
-    expect(screen.getByRole('region', { name: 'Pagamento' })).toHaveTextContent('R$')
-    expect(screen.queryByRole('region', { name: 'Sinal' })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Itens' })).toHaveTextContent('R$ 80,00')
+    expect(screen.getByRole('region', { name: 'Pagamento' })).toHaveTextContent('Sinal (50%)R$ 40,00')
   })
 })

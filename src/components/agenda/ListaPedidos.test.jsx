@@ -21,11 +21,12 @@ describe('ListaPedidos', () => {
     expect(screen.getByText('Pedido sem produtos')).toBeInTheDocument()
   })
 
-  it('sem valores para quem não vê dinheiro', () => {
-    render(<ListaPedidos pedidos={PEDIDOS} pagamentos={PAGAMENTOS} itens={ITENS} produtos={PRODUTOS} dataSelecionada="2026-11-24" mostrarValores={false} />)
+  it('sem o total do dia, mantém valor e pagamento de cada pedido', () => {
+    const { container } = render(<ListaPedidos pedidos={PEDIDOS} pagamentos={PAGAMENTOS} itens={ITENS} produtos={PRODUTOS} dataSelecionada="2026-11-24" mostrarTotalDia={false} />)
 
-    expect(screen.queryByText(/R\$/)).not.toBeInTheDocument()
-    expect(screen.queryByText('Aguardando pagamento')).not.toBeInTheDocument()
+    expect(container.querySelector('footer')).not.toHaveTextContent('R$')
+    expect(container.querySelectorAll('.order-total')).toHaveLength(2)
+    expect(screen.getByText('Pago integralmente')).toBeInTheDocument()
     expect(screen.getByText('2 pedidos')).toBeInTheDocument()
   })
 })
