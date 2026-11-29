@@ -133,7 +133,7 @@ export default function Agenda({ onNewOrder }) {
           itens={itens}
           produtos={produtos}
           dataSelecionada={dataSelecionada}
-          mostrarValores={ehDona}
+          mostrarTotalDia={ehDona}
         />
       </section>
       {mostrarFarol && <ConfiguracaoFarol dados={dadosFarol} aoAlterar={alterarFarol} aoSalvar={salvarFarol} aoFechar={() => setMostrarFarol(false)} salvando={salvandoFarol} erro={erroFarol} />}

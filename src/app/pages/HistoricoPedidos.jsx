@@ -10,14 +10,12 @@ import useRecortePedidos from '../../components/pedidos/useRecortePedidos'
 import api from '../../services/api'
 import { STATUS_PEDIDO, dataPedido, substituirPedido } from '../../components/pedidos/pedidoUtils'
 import { dataISO, filtroAberturaHistorico, formatarDataCompleta } from '../../components/pedidos/filtrosUtils'
-import useSessao from '../../components/sessao/useSessao'
 
 const ITENS_POR_PAGINA = 8
 const PERIODOS = [['todos', 'Todos'], ['hoje', 'Hoje'], ['semana', 'Esta semana'], ['mes', 'Este mês']]
 const ETAPAS = [['todos', 'Todos'], ...Object.entries(STATUS_PEDIDO)]
 
 export default function HistoricoPedidos({ onNewOrder }) {
-  const { ehDona } = useSessao()
   const recorte = useRecortePedidos(filtroAberturaHistorico)
   const { pedidos, setPedidos, itens, pagamentos, carregando, erro } = recorte
   const [clientes, setClientes] = useState([])
@@ -109,7 +107,6 @@ export default function HistoricoPedidos({ onNewOrder }) {
             itens={itens}
             produtos={produtos}
             pagamentos={pagamentos}
-            ehDona={ehDona}
             onAbrir={(pedido) => setAberto({ id: pedido.idPedido, modo: 'detalhe' })}
             onEditar={(pedido) => setAberto({ id: pedido.idPedido, modo: 'editar' })}
           />
