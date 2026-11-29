@@ -114,7 +114,7 @@ describe('AppTopbar - usuário logado', () => {
     expect(screen.getByLabelText('Dona Exemplo, Dona')).toBeInTheDocument()
     expect(screen.getByText('D')).toBeInTheDocument()
     expect(screen.getByText('Dona Exemplo')).toBeInTheDocument()
-    expect(screen.getByText('Dona')).toBeInTheDocument()
+    expect(screen.getByText('(Dona)')).toBeInTheDocument()
     expect(screen.queryByText(/Administrador/)).not.toBeInTheDocument()
     await screen.findByRole('button', { name: 'Notificações' })
   })

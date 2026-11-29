@@ -8,7 +8,7 @@ export default function GraficoPedidos({ pedidosPorDia, de, ate }) {
 
   return (
     <section className="painel grafico-pedidos">
-      <div className="titulo"><div><h2>Pedidos por dia</h2><p>Pela data de entrega, sem cancelados</p></div></div>
+      <div className="titulo"><div className="titulo-linha"><h2>Pedidos por dia</h2><p>Pela data de entrega, sem cancelados</p></div></div>
       <div className="barras">
         {dados.map((dia) => <div className="coluna" key={dia.iso}><span className="valor-barra">{dia.total}</span><i style={{ height: `${Math.max(6, (dia.total / maior) * 180)}px` }} /><small>{paraData(dia.iso).toLocaleDateString('pt-BR', { weekday: 'short' })}<br />{paraData(dia.iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</small></div>)}
         {!dados.length && <p className="empty-dashboard">Nenhum pedido com entrega neste período.</p>}

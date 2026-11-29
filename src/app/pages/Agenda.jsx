@@ -6,43 +6,59 @@ import ResumoAgenda from '../../components/agenda/ResumoAgenda'
 import ConfiguracaoFarol from '../../components/agenda/ConfiguracaoFarol'
 import useSessao from '../../components/sessao/useSessao'
 import api from '../../services/api'
-import FiltroPeriodoPedidos from '../../components/pedidos/FiltroPeriodoPedidos'
+import PainelPedido from '../../components/pedidos/PainelPedido'
+import { substituirPedido } from '../../components/pedidos/pedidoUtils'
 import useRecortePedidos from '../../components/pedidos/useRecortePedidos'
-import { dataISO, filtroAberturaAgenda, filtroDoMes, formatarDataCompleta, periodoCobreMes } from '../../components/pedidos/filtrosUtils'
+import { dataISO, filtroDoMes, formatarDataCompleta, STATUS_AGENDA } from '../../components/pedidos/filtrosUtils'
+
+const mesAtual = () => {
+  const hoje = new Date()
+  return new Date(hoje.getFullYear(), hoje.getMonth(), 1)
+}
 
 export default function Agenda({ onNewOrder }) {
-  const hoje = new Date()
   const { ehDona } = useSessao()
-  const recorte = useRecortePedidos(filtroAberturaAgenda)
-  const { pedidos, itens, pagamentos, carregando, erro } = recorte
+  // The agenda always loads exactly the month the calendar shows.
+  const recorte = useRecortePedidos(() => filtroDoMes(mesAtual(), STATUS_AGENDA))
+  const { pedidos, setPedidos, itens, pagamentos, carregando, erro } = recorte
   const [produtos, setProdutos] = useState([])
+  const [clientes, setClientes] = useState([])
+  const [idPedidoAberto, setIdPedidoAberto] = useState(null)
   const [farol, setFarol] = useState(null)
   const [mostrarFarol, setMostrarFarol] = useState(false)
   const [dadosFarol, setDadosFarol] = useState({ limiteVerde: '', limiteAmarelo: '', limiteVermelho: '' })
   const [salvandoFarol, setSalvandoFarol] = useState(false)
   const [erroFarol, setErroFarol] = useState('')
-  const [mesExibido, setMesExibido] = useState(new Date(hoje.getFullYear(), hoje.getMonth(), 1))
-  const [dataSelecionada, setDataSelecionada] = useState(dataISO(hoje))
+  const [mesExibido, setMesExibido] = useState(mesAtual)
+  const [dataSelecionada, setDataSelecionada] = useState(() => dataISO(new Date()))
 
   useEffect(() => {
     api.get('/produtos')
       .then((resposta) => setProdutos(resposta.data || []))
       .catch((falha) => console.error('Não foi possível carregar os produtos:', falha))
+    // The order detail names the client and offers the client list when editing.
+    api.get('/clientes')
+      .then((resposta) => setClientes(resposta.data || []))
+      .catch((falha) => console.error('Não foi possível carregar os clientes:', falha))
     api.get('/configuracao-farol')
       .then((resposta) => setFarol(resposta.data))
       .catch(() => setFarol(null))
   }, [])
 
+  function exibirMes(novoMes) {
+    setMesExibido(novoMes)
+    if (novoMes.getTime() !== mesExibido.getTime()) recorte.carregar(filtroDoMes(novoMes, STATUS_AGENDA))
+  }
+
   function mudarMes(variacao) {
     const novoMes = new Date(mesExibido.getFullYear(), mesExibido.getMonth() + variacao, 1)
-    setMesExibido(novoMes)
+    exibirMes(novoMes)
     setDataSelecionada(dataISO(novoMes))
   }
 
   function irParaHoje() {
-    const agora = new Date()
-    setMesExibido(new Date(agora.getFullYear(), agora.getMonth(), 1))
-    setDataSelecionada(dataISO(agora))
+    exibirMes(mesAtual())
+    setDataSelecionada(dataISO(new Date()))
   }
 
   function abrirConfiguracaoFarol() {
@@ -88,30 +104,16 @@ export default function Agenda({ onNewOrder }) {
     }
   }
 
-  const pedidosDoMes = pedidos.filter((pedido) => {
-    const data = pedido.dataEntrega || ''
-    return data.startsWith(`${mesExibido.getFullYear()}-${String(mesExibido.getMonth() + 1).padStart(2, '0')}`)
-  })
+  const pedidoAberto = pedidos.find((pedido) => pedido.idPedido === idPedidoAberto)
 
-  const mesCoberto = periodoCobreMes(recorte.filtro, mesExibido)
+  function atualizarNaLista(atualizado) {
+    setPedidos((atuais) => substituirPedido(atuais, atualizado))
+  }
 
   return (
     <main className="agenda-page">
       <CabecalhoAgenda aoCriarPedido={onNewOrder} />
-      <ResumoAgenda pedidos={pedidosDoMes} aoConfigurarFarol={abrirConfiguracaoFarol} />
-      <FiltroPeriodoPedidos
-        filtro={recorte.filtro}
-        opcaoCancelados
-        carregando={carregando}
-        onAplicar={recorte.carregar}
-        onRestaurar={() => recorte.carregar(filtroAberturaAgenda())}
-      />
-      {!mesCoberto && (
-        <p className="agenda-month-hint">
-          O mês exibido não está todo no período carregado.
-          <button type="button" className="outline-button" onClick={() => recorte.carregar(filtroDoMes(mesExibido, recorte.filtro.status))} disabled={carregando}>Carregar este mês</button>
-        </p>
-      )}
+      <ResumoAgenda pedidos={pedidos} aoConfigurarFarol={abrirConfiguracaoFarol} />
       {erro && <p className="orders-error" role="alert">{erro}</p>}
       {carregando && <p className="orders-empty orders-loading" role="status">Carregando pedidos...</p>}
       {!carregando && !erro && !pedidos.length && <p className="orders-empty">Nenhum pedido com entrega entre {formatarDataCompleta(recorte.filtro.de)} e {formatarDataCompleta(recorte.filtro.ate)}.</p>}
@@ -119,7 +121,6 @@ export default function Agenda({ onNewOrder }) {
       <section className="agenda-layout" aria-busy={carregando}>
         <Calendario
           pedidos={pedidos}
-          periodo={recorte.filtro}
           farol={farol}
           mesExibido={mesExibido}
           dataSelecionada={dataSelecionada}
@@ -134,8 +135,21 @@ export default function Agenda({ onNewOrder }) {
           produtos={produtos}
           dataSelecionada={dataSelecionada}
           mostrarTotalDia={ehDona}
+          onVerPedido={(pedido) => setIdPedidoAberto(pedido.idPedido)}
         />
       </section>
+      {pedidoAberto && (
+        <PainelPedido
+          pedido={pedidoAberto}
+          modoInicial="detalhe"
+          clientes={clientes}
+          itens={itens}
+          produtos={produtos}
+          pagamentos={pagamentos}
+          onFechar={() => setIdPedidoAberto(null)}
+          onPedidoAtualizado={atualizarNaLista}
+        />
+      )}
       {mostrarFarol && <ConfiguracaoFarol dados={dadosFarol} aoAlterar={alterarFarol} aoSalvar={salvarFarol} aoFechar={() => setMostrarFarol(false)} salvando={salvandoFarol} erro={erroFarol} />}
     </main>
   )

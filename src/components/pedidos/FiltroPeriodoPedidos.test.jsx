@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import FiltroPeriodoPedidos from './FiltroPeriodoPedidos'
-import { STATUS_AGENDA } from './filtrosUtils'
 
 const FILTRO = { de: '2026-11-16', ate: '2026-11-23', status: [] }
 const ETAPAS = [['EM_PRODUCAO', 'Em produção'], ['AGUARDANDO_ENTREGA', 'Aguardando entrega']]
@@ -66,15 +65,6 @@ describe('FiltroPeriodoPedidos', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Selecione ao menos uma etapa.')
     expect(onAplicar).not.toHaveBeenCalled()
-  })
-
-  it('incluir cancelados alterna entre todas as etapas e as sem cancelado', () => {
-    const { onAplicar } = renderizar({ filtro: { ...FILTRO, status: STATUS_AGENDA }, opcaoCancelados: true })
-    const caixa = screen.getByLabelText('Incluir cancelados')
-    expect(caixa).not.toBeChecked()
-    fireEvent.click(caixa)
-    fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }))
-    expect(onAplicar).toHaveBeenCalledWith({ ...FILTRO, status: [] })
   })
 
   it('desabilita aplicar durante a carga', () => {

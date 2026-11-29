@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, it, expect, vi } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
 import ListaPedidos from './ListaPedidos'
 
 const PEDIDOS = [
@@ -19,6 +19,20 @@ describe('ListaPedidos', () => {
     expect(screen.getByText('Sinal pago, restante pendente')).toBeInTheDocument()
     expect(screen.getByText('Pago integralmente')).toBeInTheDocument()
     expect(screen.getByText('Pedido sem produtos')).toBeInTheDocument()
+  })
+
+  it('abre o pedido pelo botão Ver pedido do cartão', () => {
+    const onVerPedido = vi.fn()
+    render(<ListaPedidos pedidos={PEDIDOS} pagamentos={PAGAMENTOS} itens={ITENS} produtos={PRODUTOS} dataSelecionada="2026-11-24" onVerPedido={onVerPedido} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ver pedido #0002' }))
+    expect(onVerPedido).toHaveBeenCalledWith(PEDIDOS[1])
+  })
+
+  it('sem o botão Ver pedido quando não há como abrir o pedido', () => {
+    render(<ListaPedidos pedidos={PEDIDOS} pagamentos={PAGAMENTOS} itens={ITENS} produtos={PRODUTOS} dataSelecionada="2026-11-24" />)
+
+    expect(screen.queryByRole('button', { name: /^Ver pedido/ })).not.toBeInTheDocument()
   })
 
   it('sem o total do dia, mantém valor e pagamento de cada pedido', () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  dataISO, dividirEmLotes, filtroAberturaAgenda, filtroAberturaHistorico, filtroAberturaProducao, filtroDoMes,
-  formatarDataCompleta, mensagemErroCarga, periodoCobreMes, somarDias, STATUS_AGENDA, STATUS_PRODUCAO, validarFiltro,
+  dataISO, dividirEmLotes, filtroAberturaHistorico, filtroAberturaProducao, filtroDoMes,
+  formatarDataCompleta, mensagemErroCarga, somarDias, STATUS_AGENDA, STATUS_PRODUCAO, validarFiltro,
 } from './filtrosUtils'
 
 const HOJE = new Date(2026, 10, 16, 23, 30)
@@ -17,7 +17,6 @@ describe('filtrosUtils', () => {
   })
 
   it('filtros de abertura', () => {
-    expect(filtroAberturaAgenda(HOJE)).toEqual({ de: '2026-11-16', ate: '2026-11-23', status: STATUS_AGENDA })
     expect(STATUS_AGENDA).not.toContain('CANCELADO')
     expect(filtroAberturaProducao(HOJE)).toEqual({ de: '2026-10-17', ate: '2026-11-23', status: STATUS_PRODUCAO })
     expect(filtroAberturaHistorico(HOJE)).toEqual({ de: '2026-08-18', ate: '2026-11-16', status: [] })
@@ -40,11 +39,10 @@ describe('filtrosUtils', () => {
     expect(dividirEmLotes([])).toEqual([])
   })
 
-  it('mês exibido e período carregado', () => {
+  it('período do mês exibido', () => {
     const novembro = new Date(2026, 10, 1)
     expect(filtroDoMes(novembro, STATUS_AGENDA)).toEqual({ de: '2026-11-01', ate: '2026-11-30', status: STATUS_AGENDA })
-    expect(periodoCobreMes({ de: '2026-11-16', ate: '2026-11-23' }, novembro)).toBe(false)
-    expect(periodoCobreMes({ de: '2026-10-31', ate: '2026-12-01' }, novembro)).toBe(true)
+    expect(filtroDoMes(new Date(2026, 1, 1), STATUS_AGENDA)).toEqual({ de: '2026-02-01', ate: '2026-02-28', status: STATUS_AGENDA })
   })
 
   it('formatarDataCompleta e mensagemErroCarga', () => {
