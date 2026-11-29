@@ -1,4 +1,5 @@
 import { CalendarDays, Eye, MessageSquare, UserRound } from 'lucide-react'
+import BotaoWhatsAppPedido from './BotaoWhatsAppPedido'
 import AcaoAvancarFase from './AcaoAvancarFase'
 import IndicadorFaltaInsumo from './IndicadorFaltaInsumo'
 import { codigoPedido, dataPedido, formatarData, nomeCliente, produtosDoPedido, textoStatus, textoStatusPagamento } from './pedidoUtils'
@@ -39,6 +40,7 @@ export default function PedidoProducaoCard({ pedido, clientes, itens, produtos, 
       <div className="production-order-actions">
         {mostrarPagamento && <span className="payment-hint">{textoStatusPagamento(pagamento?.statusPagamento)}</span>}
         <AcaoAvancarFase pedido={pedido} onPedidoAtualizado={onPedidoAtualizado} />
+        <BotaoWhatsAppPedido nomeCliente={nomeCliente(pedido, clientes)} telefoneCliente={pedido.telefoneCliente} />
         <button type="button" className="order-view" aria-label={`Ver pedido ${codigoPedido(pedido.idPedido)}`} onClick={onAbrir}>
           <Eye size={16} aria-hidden="true" /> Ver pedido
         </button>

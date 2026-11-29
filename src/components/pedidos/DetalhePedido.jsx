@@ -1,5 +1,6 @@
 import useSessao from '../sessao/useSessao'
 import { contarSemFichaTecnica, textoSemFichaTecnica } from '../pedido/viabilidadeUtils'
+import BotaoWhatsAppPedido from './BotaoWhatsAppPedido'
 import AcaoAvancarFase from './AcaoAvancarFase'
 import DialogoPedido from './DialogoPedido'
 import IndicadorFaltaInsumo from './IndicadorFaltaInsumo'
@@ -41,6 +42,7 @@ export default function DetalhePedido({ pedido, clientes, itens, produtos, pagam
         <dl className="pedido-dados">
           <div><dt>Entrega</dt><dd>{formatarData(pedido.dataEntrega)} · {FORMA_ENTREGA[pedido.formaEntrega] || 'Forma não informada'}</dd></div>
           {pedido.formaEntrega === 'ENTREGA' && <div><dt>Endereço</dt><dd>{pedido.enderecoEntrega || 'Não informado'}</dd></div>}
+          {pedido.telefoneCliente?.trim() && <div><dt>Contato</dt><dd className="pedido-contato">{pedido.telefoneCliente}<BotaoWhatsAppPedido nomeCliente={nomeCliente(pedido, clientes)} telefoneCliente={pedido.telefoneCliente} /></dd></div>}
           <div><dt>Anotação</dt><dd>{pedido.anotacao || 'Sem anotação'}</dd></div>
         </dl>
       </section>
