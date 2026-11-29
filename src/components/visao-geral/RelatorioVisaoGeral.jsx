@@ -79,12 +79,10 @@ export default function RelatorioVisaoGeral({ onBack }) {
 
       <header className="relatorio-cabecalho">
         <div>
-          <div className="titulo-pagina">
-            <h1 ref={titulo} tabIndex={-1}>Relatório do período</h1>
-            <p>Período: {formatarDataBr(periodo.de)} a {formatarDataBr(periodo.ate)}</p>
-          </div>
+          <h1 ref={titulo} tabIndex={-1}>Relatório do período</h1>
           <p className="relatorio-negocio">{NOME_NEGOCIO}</p>
           <p className="relatorio-slogan">{SLOGAN}</p>
+          <p>Período: {formatarDataBr(periodo.de)} a {formatarDataBr(periodo.ate)}</p>
           {pronto && <p>Gerado em {formatarGeracao(geradoEm)}</p>}
           {semPedidos && <p>Nenhum pedido com entrega no período.</p>}
         </div>

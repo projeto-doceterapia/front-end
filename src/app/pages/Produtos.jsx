@@ -330,7 +330,7 @@ export function PageTop({ titulo, subtitulo, acao, aoClicar, children }) {
   return (
     <>
       <div className="catalog-heading">
-        <div className="titulo-pagina">
+        <div className="titulo-linha">
           <h1>{titulo}</h1>
           <p>{subtitulo}</p>
         </div>

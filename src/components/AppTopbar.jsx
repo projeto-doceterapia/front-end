@@ -196,7 +196,7 @@ export default function AppTopbar() {
         </div>
         <div className="topbar-user" aria-label={`${usuario.nome}, ${rotuloPerfil}`}>
           <b>{usuario.nome.charAt(0).toUpperCase()}</b>
-          <span className="topbar-user-texto" title={`${usuario.nome} · ${rotuloPerfil}`}><strong>{usuario.nome}</strong> <small>{rotuloPerfil}</small></span>
+          <span className="topbar-user-texto" title={`${usuario.nome} (${rotuloPerfil})`}><strong>{usuario.nome}</strong> <small>({rotuloPerfil})</small></span>
         </div>
         {ehDona && (
           <button className="topbar-logout" type="button" onClick={() => setUsuariosAbertos(true)} aria-label="Usuários" title="Usuários">

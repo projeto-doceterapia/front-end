@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react'
 export default function CabecalhoAgenda({ aoCriarPedido }) {
   return (
     <div className="agenda-heading">
-      <div className="titulo-pagina">
+      <div className="titulo-linha">
         <h1>Agenda</h1>
         <p>Visualize e organize os pedidos por data</p>
       </div>

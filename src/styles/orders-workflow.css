@@ -311,14 +311,29 @@
 .period-filter-current { color: var(--muted-foreground); }
 .period-filter-error { flex-basis: 100%; margin: 0; color: var(--destructive); }
 .period-filter :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.calendar-day.outside-range { opacity: 0.45; background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(0, 0, 0, 0.04) 6px 8px); }
-.agenda-month-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 4px; color: var(--muted-foreground); font-size: 0.875rem; }
-/* Page title with its explanation on the same line; it wraps below the title when space runs out. */
-.titulo-pagina { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; }
-.app-content main .titulo-pagina > h1,
-.app-content main .titulo-pagina > p { margin: 0; }
+/* Title and its explanation share one line and baseline, split by a dash; the explanation wraps below under 480px. */
+.titulo-linha { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.app-content .titulo-linha > h1,
+.app-content .titulo-linha > h2,
+.app-content .titulo-linha > p { margin: 0; }
+.app-content .titulo-linha > h1 { font-size: 1.5rem; line-height: 2.75rem; letter-spacing: -0.5px; }
+.app-content .titulo-linha > p { color: var(--muted); font-size: 0.875rem; font-weight: 400; }
+.app-content .titulo .titulo-linha > p { font-size: 0.8125rem; }
+.titulo-linha > p::before { content: '—' / ''; margin-right: 8px; }
+/* Header actions match the title line height so both sit on the same row. */
+.catalog-heading,
+.agenda-heading,
+.dashboard > header { align-items: flex-start; }
+.catalog-heading .catalog-actions,
+.agenda-heading .agenda-actions { align-items: flex-start; }
+.catalog-heading .catalog-actions > button,
+.catalog-heading > .primary-button,
+.agenda-heading .primary-button,
+.dashboard > header > button { min-height: 2.75rem; margin: 0; }
 @media (max-width: 480px) {
-  .titulo-pagina { flex-direction: column; align-items: flex-start; }
+  .titulo-linha { flex-direction: column; align-items: flex-start; }
+  .titulo-linha > p::before { content: none; }
+  .app-content .titulo-linha > h1 { font-size: 1.25rem; line-height: 2.25rem; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 

@@ -136,7 +136,6 @@ button {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 240px;
   gap: 16px;
-  align-items: start;
   margin-top: 12px;
 }
 
@@ -1204,6 +1203,49 @@ button {
   background: #fff;
 }
 
+/* On desktop the agenda fits the window: the calendar rows stretch to fill it and the day list scrolls on its own. */
+@media (min-width: 801px) {
+  .agenda-page {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh / var(--app-zoom, 1) - 49px);
+    min-height: 34rem;
+  }
+
+  .agenda-heading,
+  .agenda-stats,
+  .agenda-layout {
+    width: 100%;
+  }
+
+  .agenda-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .calendar-card,
+  .orders-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .calendar-grid {
+    flex: 1 1 auto;
+    grid-auto-rows: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .calendar-day {
+    min-height: 0;
+  }
+
+  .order-list {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
 @media (max-width: 800px) {
   .agenda-page,
   .order-page {
@@ -1754,16 +1796,42 @@ button {
 .client-row {
   min-height: 104px;
 }
-.client-data small {
+/* Phone and WhatsApp never split; a long address truncates and keeps the full text in its title. */
+.client-data .client-contato {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 4px 16px;
   margin-top: 9px;
   color: #5e6671;
   font-size: 0.875rem;
 }
-.client-data small svg + * {
-  margin-left: 10px;
+.client-contato-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+}
+.client-contato-links .client-contact {
+  white-space: nowrap;
+}
+.client-data > div {
+  flex-wrap: wrap;
+}
+.client-endereco {
+  display: inline-flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.client-endereco > svg {
+  flex: none;
+}
+.client-endereco > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .client-tag.FREQUENTE {
   background: #f5d7d9;
@@ -1904,9 +1972,6 @@ button {
   .client-metric {
     min-width: 75px;
   }
-  .client-data small {
-    flex-wrap: wrap;
-  }
 }
 @media (max-width: 650px) {
   .app-topbar > .topbar-actions {
@@ -1939,7 +2004,6 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-right: 12px;
   color: #5b3528;
   text-decoration: underline;
   text-underline-offset: 2px;
