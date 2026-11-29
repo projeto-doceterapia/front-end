@@ -20,7 +20,7 @@ button {
 .agenda-page,
 .order-page {
   min-height: 100vh;
-  padding: 28px;
+  padding: 18px 28px;
   background: var(--canvas);
   color: var(--ink);
   font-size: 0.875rem;
@@ -92,7 +92,7 @@ button {
   display: flex;
   align-items: center;
   gap: 20px;
-  margin-top: 31px;
+  margin-top: 12px;
 }
 
 .agenda-stats strong {
@@ -132,7 +132,8 @@ button {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 240px;
   gap: 16px;
-  margin-top: 17px;
+  align-items: start;
+  margin-top: 12px;
 }
 
 .calendar-card,
@@ -149,8 +150,8 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 64px;
-  padding: 0 21px;
+  min-height: 48px;
+  padding: 0 16px;
   border-bottom: 1px solid #f0e5df;
 }
 
@@ -188,7 +189,7 @@ button {
 }
 
 .weekdays {
-  height: 35px;
+  height: 28px;
   align-items: center;
   border-bottom: 1px solid #f2e9e5;
   color: #5d6675;
@@ -201,8 +202,9 @@ button {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  min-height: 100px;
-  padding: 10px;
+  min-height: 60px;
+  padding: 5px 8px;
+  overflow: hidden;
   text-align: left;
   border-right: 1px solid #f2ece9;
   border-bottom: 1px solid #f2ece9;
@@ -245,7 +247,7 @@ button {
 
 .day-order {
   display: block;
-  margin-top: 6px;
+  margin-top: 2px;
   color: #945459;
   line-height: 1.25;
 }
@@ -284,13 +286,13 @@ button {
 }
 
 .day-order small {
-  margin-top: 3px;
+  margin-top: 0;
   color: #454b56;
   font-size: 0.875rem;
 }
 
 .calendar-footer {
-  padding: 11px 20px;
+  padding: 8px 16px;
   color: #5e6672;
   font-size: 0.875rem;
 }
@@ -1062,9 +1064,11 @@ button {
   background: rgba(66, 36, 29, 0.42);
 }
 
+/* Header and footer stick while a long body scrolls inside the window. */
 .farol-modal {
   width: min(100%, 520px);
-  overflow: hidden;
+  max-height: 100%;
+  overflow-y: auto;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: #fffdfb;
@@ -1072,6 +1076,10 @@ button {
 }
 
 .farol-modal > header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fffdfb;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -1176,6 +1184,8 @@ button {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+  position: sticky;
+  bottom: 0;
   padding: 16px 22px;
   border-top: 1px solid var(--line);
   background: #fff;
@@ -1492,7 +1502,8 @@ button {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  padding: 12px 0 26px;
+  gap: 12px;
+  padding: 18px 0 16px;
 }
 .catalog-heading h1 {
   margin: 0;
@@ -1664,18 +1675,18 @@ button {
 .client-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin: 4px 0 24px;
+  gap: 14px;
+  margin: 0 0 16px;
 }
 .client-stat {
-  min-height: 116px;
-  padding: 20px;
+  min-height: 0;
+  padding: 14px 16px;
   border: 1px solid #ead3c4;
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 2px 3px #56352a12;
 }
-.client-stat span {
+.client-stat > span {
   display: grid;
   width: 32px;
   height: 32px;
@@ -1684,7 +1695,7 @@ button {
   background: #f5d7d9;
   color: #9e3f48;
 }
-.client-stat.yellow span {
+.client-stat.yellow > span {
   background: #fff3d8;
   color: #8c5c16;
 }
@@ -1692,13 +1703,31 @@ button {
   display: block;
   margin-top: -25px;
   margin-left: 42px;
+  overflow: hidden;
   color: #606672;
   font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.client-stat small em {
+  font-style: normal;
+}
+.client-stat-rotulo-curto {
+  display: none;
+}
+@media (max-width: 767px) {
+  .client-stat-rotulo {
+    display: none;
+  }
+  .client-stat-rotulo-curto {
+    display: inline;
+  }
 }
 .client-stat b {
   display: block;
-  margin-top: 22px;
-  font-size: 1.875rem;
+  margin-top: 12px;
+  font-size: 1.625rem;
+  line-height: 1;
 }
 .client-filters {
   display: grid;
@@ -1746,16 +1775,20 @@ button {
   padding: 20px;
   background: #47281f80;
 }
+/* Title and footer stay in place; only the fields in between scroll. */
 .catalog-modal {
+  display: flex;
+  flex-direction: column;
   width: min(100%, 470px);
   max-height: 100%;
-  overflow-y: auto;
+  overflow: hidden;
   border: 1px solid #ead3c4;
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 22px 48px #45231955;
 }
 .catalog-modal > header {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1796,8 +1829,23 @@ button {
   min-height: 62px;
   resize: vertical;
 }
-.catalog-form .primary-button {
-  justify-self: end;
+.catalog-modal > form {
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 0;
+}
+.catalog-modal-rodape {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  margin-inline: -21px;
+  padding: 12px 21px 16px;
+  border-top: 1px solid #f0e4de;
+  background: #fff;
+}
+.catalog-modal-rodape .primary-button {
+  min-height: 44px;
 }
 .zip-field {
   display: grid;

@@ -16,7 +16,7 @@ export default function PedidoProducaoCard({ pedido, clientes, itens, produtos, 
   const destaque = destaquePrazo(status, dias)
 
   return (
-    <article className={`production-order ${status === 'AGUARDANDO_ENTREGA' ? 'ready-order' : ''}`}>
+    <article className="production-order">
       <div className={`production-deadline ${classePrazo}`}>
         <strong>{dias == null ? '—' : dias < 0 ? Math.abs(dias) : dias === 0 ? '!' : dias}</strong>
         <span>{dias == null ? 'prazo' : dias < 0 ? 'atraso' : dias === 0 ? 'hoje' : dias === 1 ? 'dia' : 'dias'}</span>

@@ -62,7 +62,7 @@ export default function VisaoGeral() {
   return (
     <main className="dashboard" aria-busy={carregando}>
       <header className="dashboard-heading">
-        <div><h1>Visão Geral</h1><p>Acompanhe o desempenho e tome decisões com clareza</p></div>
+        <div className="titulo-pagina"><h1>Visão Geral</h1><p>Acompanhe o desempenho e tome decisões com clareza</p></div>
         {ehDona && (
           <button type="button" className="outline-button" ref={botaoRelatorio} onClick={abrirRelatorio}>
             <FileText size={16} aria-hidden="true" /> Gerar relatório

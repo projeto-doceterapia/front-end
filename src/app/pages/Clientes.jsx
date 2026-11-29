@@ -187,7 +187,7 @@ export default function Clientes() {
       />
       <section className="catalog-body">
         <div className="client-stats">
-          <Stat icon={<UsersRound />} titulo="Total" valor={clientes.length} />
+          <Stat icon={<UsersRound />} titulo="Total de clientes" tituloCurto="Clientes" valor={clientes.length} />
           <Stat icon={<Building2 />} titulo="Alto volume" valor={altoVolume} amarelo />
           <Stat icon={<ClipboardList />} titulo="Pedidos totais" valor={pedidosTotais} />
         </div>
@@ -339,18 +339,25 @@ export default function Clientes() {
                 <option value="ALTO_VOLUME">Alto volume</option>
               </select>
             </label>
-            <button className="primary-button">Salvar cliente</button>
+            <div className="catalog-modal-rodape">
+              <button className="primary-button">Salvar cliente</button>
+            </div>
           </form>
         </Modal>
       )}
     </main>
   )
 }
-function Stat({ icon, titulo, valor, amarelo }) {
+function Stat({ icon, titulo, tituloCurto, valor, amarelo }) {
   return (
     <article className={`client-stat ${amarelo ? 'yellow' : ''}`}>
       <span>{icon}</span>
-      <small>{titulo}</small>
+      {tituloCurto ? (
+        <small>
+          <em className="client-stat-rotulo">{titulo}</em>
+          <em className="client-stat-rotulo-curto">{tituloCurto}</em>
+        </small>
+      ) : <small>{titulo}</small>}
       <b>{valor}</b>
     </article>
   )
