@@ -248,28 +248,13 @@ button {
   box-shadow: inset 4px 0 0 #d85c68;
 }
 
+/* Days show only capacity and count; client details live in the day list. */
 .day-order {
   display: block;
   margin-top: 2px;
   color: #945459;
-  line-height: 1.25;
-}
-
-.day-order strong,
-.day-order small {
-  display: block;
-}
-
-.day-order strong {
   font-size: 0.875rem;
-}
-
-.day-order em {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
+  line-height: 1.25;
 }
 
 .neutral .day-order {
@@ -286,12 +271,6 @@ button {
 
 .full .day-order {
   color: #8f2a37;
-}
-
-.day-order small {
-  margin-top: 0;
-  color: #454b56;
-  font-size: 0.875rem;
 }
 
 .calendar-footer {
@@ -1279,10 +1258,6 @@ button {
   .calendar-day {
     min-height: 78px;
     padding: 8px;
-  }
-
-  .day-order {
-    display: none;
   }
 
   .products-grid {

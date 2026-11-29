@@ -64,10 +64,7 @@ export default function Calendario({ pedidos, farol, mesExibido, dataSelecionada
             <button type="button" className={classe} onClick={() => aoSelecionarData(data)} aria-pressed={selecionado} aria-current={data === hojeISO ? 'date' : undefined} key={data}>
               <span className="day-number">{dia}</span>
               {!!pedidosDia.length && (
-                <span className="day-order">
-                  <strong>{nivel && <>{NIVEIS_FAROL[nivel].rotulo} · </>}{plural(pedidosDia.length, 'pedido', 'pedidos')}</strong>
-                  <small>{pedidosDia[0].nomeCliente}</small>
-                </span>
+                <strong className="day-order">{nivel && <>{NIVEIS_FAROL[nivel].rotulo} · </>}{plural(pedidosDia.length, 'pedido', 'pedidos')}</strong>
               )}
             </button>
           )
