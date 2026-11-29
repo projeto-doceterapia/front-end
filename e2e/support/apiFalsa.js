@@ -49,6 +49,9 @@ export async function simularApi(page, { logado = false, loginValido = true, dad
       sessaoAtiva = false
       return rota.fulfill({ status: 204 })
     }
+    if (dados === 'exemplo' && pathname === '/clientes' && rota.request().method() === 'POST') {
+      return rota.fulfill({ status: 201, json: { ...rota.request().postDataJSON(), idCliente: 99 } })
+    }
     if (dados === 'exemplo' && rota.request().method() === 'GET') {
       const resposta = respostaExemplo(url)
       if (resposta !== undefined) return rota.fulfill({ status: 200, json: resposta })
