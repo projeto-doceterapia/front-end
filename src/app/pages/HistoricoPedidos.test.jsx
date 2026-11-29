@@ -9,7 +9,7 @@ vi.mock('../../services/api', () => ({ default: { get: vi.fn(), put: vi.fn() } }
 vi.mock('../../components/sessao/useSessao', () => ({ default: vi.fn() }))
 
 const PEDIDOS = [
-  { idPedido: 41, nomeCliente: 'Cliente Exemplo', clienteId: 3, tipoPedido: 'PEDIDO_CONFIRMADO', statusPedido: 'ESPERANDO_FAZER', dataEntrega: '2026-11-10', formaEntrega: 'RETIRADA' },
+  { idPedido: 41, nomeCliente: 'Cliente Exemplo', telefoneCliente: '+55 11 90000-0001', clienteId: 3, tipoPedido: 'PEDIDO_CONFIRMADO', statusPedido: 'ESPERANDO_FAZER', dataEntrega: '2026-11-10', formaEntrega: 'RETIRADA' },
   { idPedido: 42, nomeCliente: 'Cliente Teste', clienteId: 4, tipoPedido: 'PEDIDO_CONFIRMADO', statusPedido: 'ENTREGUE', dataEntrega: '2026-11-05', formaEntrega: 'RETIRADA' },
 ]
 const PAGAMENTOS = [{ pedidoId: 42, statusPagamento: 'PAGO_INTEGRAL', valorTotal: 80, formaPagamentoRestante: 'PIX' }]
@@ -38,6 +38,13 @@ describe('HistoricoPedidos', () => {
   afterEach(() => {
     vi.useRealTimers()
     vi.clearAllMocks()
+  })
+
+  it('não mostra o atalho do WhatsApp na tabela', async () => {
+    responder()
+    renderizar()
+    await screen.findByRole('button', { name: 'Ver pedido #0041' })
+    expect(screen.queryByRole('link', { name: /WhatsApp/ })).not.toBeInTheDocument()
   })
 
   it('abre com os últimos 90 dias', async () => {
