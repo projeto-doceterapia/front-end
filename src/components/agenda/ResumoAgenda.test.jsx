@@ -8,6 +8,8 @@ vi.mock('../sessao/useSessao', () => ({ default: vi.fn() }))
 const PEDIDOS = [
   { idPedido: 1, statusPedido: 'AGUARDANDO_SINAL' },
   { idPedido: 2, statusPedido: 'EM_PRODUCAO' },
+  { idPedido: 3, statusPedido: 'ESPERANDO_FAZER' },
+  { idPedido: 4, statusPedido: 'ESPERANDO_FAZER' },
 ]
 
 describe('ResumoAgenda por perfil', () => {
@@ -30,5 +32,12 @@ describe('ResumoAgenda por perfil', () => {
 
     expect(screen.queryByRole('button', { name: /Limites de lotação/ })).not.toBeInTheDocument()
     expect(screen.getByText('Pedidos no período')).toBeInTheDocument()
+  })
+
+  it('conta os pedidos aguardando produção', () => {
+    useSessao.mockReturnValue({ perfil: 'DONA', ehDona: true })
+    render(<ResumoAgenda pedidos={PEDIDOS} aoConfigurarFarol={vi.fn()} />)
+
+    expect(screen.getByText('Aguardando produção').parentElement).toHaveTextContent('2 Aguardando produção')
   })
 })

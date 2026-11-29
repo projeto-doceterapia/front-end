@@ -82,6 +82,16 @@ describe('Clientes', () => {
     expect(screen.getByText('Pedidos totais').nextSibling).toHaveTextContent('4')
   })
 
+  it('rotula o total como Total de clientes, com a forma curta para telas estreitas', async () => {
+    renderComToast(<Clientes />)
+    await screen.findByText('Cliente Exemplo')
+
+    const rotulo = screen.getByText('Total de clientes')
+    expect(rotulo).toHaveClass('client-stat-rotulo')
+    expect(rotulo.parentElement.nextSibling).toHaveTextContent('2')
+    expect(screen.getByText('Clientes', { selector: '.client-stat-rotulo-curto' })).toBeInTheDocument()
+  })
+
   it('busca cliente por nome no servidor', async () => {
     renderComToast(<Clientes />)
     await screen.findByText('Cliente Exemplo')

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import renderComToast from '../../test/renderComToast'
 import useSessao from '../../components/sessao/useSessao'
 import Agenda from './Agenda'
@@ -43,6 +43,17 @@ describe('Agenda', () => {
     expect(chamadasPedidos()).toEqual([{ de: '2026-11-16', ate: '2026-11-23', status: 'ORCAMENTO,AGUARDANDO_SINAL,ESPERANDO_FAZER,EM_PRODUCAO,AGUARDANDO_ENTREGA,ENTREGUE' }])
     expect(screen.getByText('Pedidos no período')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Novo Pedido' })).toBeInTheDocument()
+  })
+
+  it('abre o detalhe do pedido pelo cartão do dia', async () => {
+    responder([{ ...PEDIDOS[0], dataEntrega: '2026-11-16' }])
+    renderizar()
+    fireEvent.click(await screen.findByRole('button', { name: 'Ver pedido #0007' }))
+
+    const dialogo = screen.getByRole('dialog', { name: 'Pedido #0007' })
+    expect(dialogo).toBeInTheDocument()
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Fechar' }))
+    expect(screen.queryByRole('dialog', { name: 'Pedido #0007' })).not.toBeInTheDocument()
   })
 
   it('mostra carregamento', () => {
