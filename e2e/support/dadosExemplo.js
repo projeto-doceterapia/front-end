@@ -89,7 +89,7 @@ const RESUMO_CLIENTES = [
 function pedido(idPedido, cliente, statusPedido, deslocamento, formaEntrega = 'RETIRADA', anotacao = null) {
   const entrega = formaEntrega === 'ENTREGA'
   return {
-    idPedido, clienteId: cliente.idCliente, nomeCliente: cliente.nome,
+    idPedido, clienteId: cliente.idCliente, nomeCliente: cliente.nome, telefoneCliente: cliente.telefone,
     tipoPedido: statusPedido === 'ORCAMENTO' ? 'ORCAMENTO' : 'PEDIDO_CONFIRMADO', statusPedido, formaEntrega,
     enderecoEntrega: entrega ? cliente.endereco : null, cep: entrega ? cliente.cep : null,
     dataEntrega: dia(deslocamento), anotacao, dataCriacao: `${dia(deslocamento - 7)}T10:00:00`,
