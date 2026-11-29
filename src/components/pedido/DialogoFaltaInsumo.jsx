@@ -1,6 +1,7 @@
 import ConfirmDialog from '../feedback/ConfirmDialog'
 import useSessao from '../sessao/useSessao'
-import { formatarQuantidade, quantidadeFaltante } from './viabilidadeUtils'
+import { quantidade } from '../formatos'
+import { quantidadeFaltante } from './viabilidadeUtils'
 
 const AVISO_DONA = 'Se confirmar, o pedido fica marcado como confirmado com falta de insumo.'
 const AVISO_FUNCIONARIA = 'Só a dona pode confirmar um pedido com falta de insumo. Reponha o estoque ou ajuste os itens.'
@@ -13,7 +14,7 @@ export default function DialogoFaltaInsumo({ aberto, mensagem, faltas, ehDona, o
         {faltas.map((falta) => (
           <li key={falta.insumoId ?? falta.nome}>
             <strong>{falta.nome}</strong>
-            {` — necessário ${formatarQuantidade(falta.necessario, falta.unidade)}, disponível ${formatarQuantidade(falta.disponivel, falta.unidade)}, faltam ${formatarQuantidade(quantidadeFaltante(falta), falta.unidade)}`}
+            {` — necessário ${quantidade(falta.necessario, falta.unidade)}, disponível ${quantidade(falta.disponivel, falta.unidade)}, faltam ${quantidade(quantidadeFaltante(falta), falta.unidade)}`}
           </li>
         ))}
       </ul>

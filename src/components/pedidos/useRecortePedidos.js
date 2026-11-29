@@ -12,36 +12,42 @@ export default function useRecortePedidos(criarFiltroAbertura) {
   const [erro, setErro] = useState('')
   const requisicao = useRef(null)
 
-  const carregar = useCallback(async (novoFiltro) => {
+  const buscar = useCallback((novoFiltro) => {
     requisicao.current?.abort()
     const controle = new AbortController()
     requisicao.current = controle
+    return carregarPedidosComRelacionamentos(novoFiltro, { signal: controle.signal })
+      .then((recorte) => {
+        if (requisicao.current !== controle) return
+        setPedidos(recorte.pedidos)
+        setItens(recorte.itens)
+        setPagamentos(recorte.pagamentos)
+      })
+      .catch((falha) => {
+        // A newer filter already replaced this request, so its outcome is irrelevant.
+        if (requisicao.current !== controle) return
+        setPedidos([])
+        setItens([])
+        setPagamentos([])
+        setErro(mensagemErroCarga(falha))
+        console.error(falha)
+      })
+      .finally(() => {
+        if (requisicao.current === controle) setCarregando(false)
+      })
+  }, [])
+
+  const carregar = useCallback((novoFiltro) => {
     setFiltro(novoFiltro)
     setCarregando(true)
     setErro('')
-    try {
-      const recorte = await carregarPedidosComRelacionamentos(novoFiltro, { signal: controle.signal })
-      if (requisicao.current !== controle) return
-      setPedidos(recorte.pedidos)
-      setItens(recorte.itens)
-      setPagamentos(recorte.pagamentos)
-    } catch (falha) {
-      // A newer filter already replaced this request, so its outcome is irrelevant.
-      if (requisicao.current !== controle) return
-      setPedidos([])
-      setItens([])
-      setPagamentos([])
-      setErro(mensagemErroCarga(falha))
-      console.error(falha)
-    } finally {
-      if (requisicao.current === controle) setCarregando(false)
-    }
-  }, [])
+    return buscar(novoFiltro)
+  }, [buscar])
 
   useEffect(() => {
-    carregar(abertura)
+    buscar(abertura)
     return () => requisicao.current?.abort()
-  }, [carregar, abertura])
+  }, [buscar, abertura])
 
   return { filtro, pedidos, setPedidos, itens, pagamentos, carregando, erro, carregar }
 }

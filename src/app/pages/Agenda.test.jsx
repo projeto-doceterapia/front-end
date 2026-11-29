@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import renderComToast from '../../test/renderComToast'
 import useSessao from '../../components/sessao/useSessao'
 import Agenda from './Agenda'
 import api from '../../services/api'
@@ -21,7 +22,7 @@ function chamadasPedidos() {
 
 function renderizar() {
   useSessao.mockReturnValue({ ehDona: true })
-  render(<Agenda onNewOrder={vi.fn()} />)
+  renderComToast(<Agenda onNewOrder={vi.fn()} />)
 }
 
 describe('Agenda', () => {
@@ -38,16 +39,16 @@ describe('Agenda', () => {
   it('abre com hoje até hoje + 7 sem cancelados', async () => {
     responder()
     renderizar()
-    expect(await screen.findByText('1 Pedido')).toBeInTheDocument()
+    expect(await screen.findByText('1 pedido')).toBeInTheDocument()
     expect(chamadasPedidos()).toEqual([{ de: '2026-11-16', ate: '2026-11-23', status: 'ORCAMENTO,AGUARDANDO_SINAL,ESPERANDO_FAZER,EM_PRODUCAO,AGUARDANDO_ENTREGA,ENTREGUE' }])
     expect(screen.getByText('Pedidos no período')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Dados de teste' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Novo Pedido' })).toBeInTheDocument()
   })
 
   it('mostra carregamento', () => {
     api.get.mockReturnValue(new Promise(() => {}))
     renderizar()
-    expect(screen.getByRole('status')).toHaveTextContent('Carregando pedidos...')
+    expect(screen.getByText('Carregando pedidos...')).toHaveAttribute('role', 'status')
     expect(document.querySelector('.agenda-layout')).toHaveAttribute('aria-busy', 'true')
   })
 
@@ -55,14 +56,14 @@ describe('Agenda', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     api.get.mockImplementation((url) => url === '/pedidos' ? Promise.reject(new Error('Network Error')) : Promise.resolve({ data: [] }))
     renderizar()
-    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar os pedidos.')
+    expect(await screen.findByText(/^Não foi possível carregar os pedidos/)).toHaveAttribute('role', 'alert')
     expect(screen.queryByText(/Nenhum pedido com entrega/)).not.toBeInTheDocument()
   })
 
   it('marca os dias fora do período carregado', async () => {
     responder()
     renderizar()
-    await screen.findByText('1 Pedido')
+    await screen.findByText('1 pedido')
     expect(screen.getByRole('button', { name: '15, dia fora do período carregado' })).toHaveClass('outside-range')
     expect(screen.queryByRole('button', { name: '16, dia fora do período carregado' })).not.toBeInTheDocument()
   })
@@ -70,8 +71,8 @@ describe('Agenda', () => {
   it('carrega o mês exibido sob demanda', async () => {
     responder()
     renderizar()
-    await screen.findByText('1 Pedido')
-    fireEvent.click(screen.getByRole('button', { name: 'Proximo mes' }))
+    await screen.findByText('1 pedido')
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo mês' }))
     fireEvent.click(screen.getByRole('button', { name: 'Carregar este mês' }))
     await waitFor(() => expect(chamadasPedidos()).toHaveLength(2))
     expect(chamadasPedidos()[1]).toEqual({ de: '2026-12-01', ate: '2026-12-31', status: 'ORCAMENTO,AGUARDANDO_SINAL,ESPERANDO_FAZER,EM_PRODUCAO,AGUARDANDO_ENTREGA,ENTREGUE' })
@@ -86,7 +87,7 @@ describe('Agenda', () => {
       return Promise.resolve({ data: [{ ...PEDIDOS[0], idPedido: 8, nomeCliente: 'Cliente Novo', dataEntrega: '2026-12-02' }] })
     })
     renderizar()
-    fireEvent.click(screen.getByRole('button', { name: 'Proximo mes' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo mês' }))
     fireEvent.change(screen.getByLabelText('De'), { target: { value: '2026-12-01' } })
     fireEvent.change(screen.getByLabelText('Até'), { target: { value: '2026-12-31' } })
     fireEvent.submit(screen.getByRole('form', { name: 'Filtrar pedidos por período' }))

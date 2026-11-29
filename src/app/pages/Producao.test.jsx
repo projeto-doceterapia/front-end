@@ -51,7 +51,7 @@ describe('Producao', () => {
   it('abre com as etapas ativas de hoje − 30 a hoje + 7', async () => {
     responder()
     renderizar()
-    await screen.findByRole('button', { name: 'Abrir pedido 42' })
+    await screen.findByRole('button', { name: 'Ver pedido #0042' })
     expect(api.get).toHaveBeenCalledWith('/pedidos', expect.objectContaining({
       params: { de: '2026-10-17', ate: '2026-11-23', status: 'AGUARDANDO_SINAL,ESPERANDO_FAZER,EM_PRODUCAO,AGUARDANDO_ENTREGA' },
     }))
@@ -65,7 +65,7 @@ describe('Producao', () => {
     expect(await screen.findByText('1-6 de 9 pedidos')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Próxima página' }))
     expect(screen.getByText('7-9 de 9 pedidos')).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: /^Abrir pedido/ })).toHaveLength(3)
+    expect(screen.getAllByRole('button', { name: /^Ver pedido/ })).toHaveLength(3)
   })
 
   it('reaplica o filtro de etapas e volta à página 1', async () => {
@@ -90,7 +90,7 @@ describe('Producao', () => {
   it('seta abre o detalhe', async () => {
     responder()
     renderizar()
-    const seta = await screen.findByRole('button', { name: 'Abrir pedido 42' })
+    const seta = await screen.findByRole('button', { name: 'Ver pedido #0042' })
     seta.focus()
     fireEvent.click(seta)
 

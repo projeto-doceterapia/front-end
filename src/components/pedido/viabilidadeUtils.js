@@ -1,14 +1,7 @@
-import { unidades } from '../estoque/estoqueUtils'
-
 export function extrairFaltas(erro) {
   const resposta = erro?.response
   const faltas = resposta?.data?.faltas
   return resposta?.status === 422 && Array.isArray(faltas) && faltas.length ? faltas : null
-}
-
-export function formatarQuantidade(valor, unidade) {
-  const numero = Number(valor).toLocaleString('pt-BR', { maximumFractionDigits: 3 })
-  return `${numero} ${unidades[unidade] ?? unidade ?? ''}`.trim()
 }
 
 export function quantidadeFaltante(falta) {

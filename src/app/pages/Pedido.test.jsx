@@ -33,7 +33,7 @@ async function renderizar() {
 }
 
 function escolherCliente(id) {
-  fireEvent.change(screen.getByLabelText('Cliente'), { target: { name: 'clienteId', value: id } })
+  fireEvent.change(screen.getByLabelText(/^Cliente/), { target: { name: 'clienteId', value: id } })
 }
 
 function escolherEntrega() {
@@ -41,18 +41,18 @@ function escolherEntrega() {
 }
 
 function informarData() {
-  fireEvent.change(screen.getByLabelText('Data de entrega'), { target: { name: 'dataEntrega', value: '2026-11-20' } })
+  fireEvent.change(screen.getByLabelText(/^Data de entrega/), { target: { name: 'dataEntrega', value: '2099-11-20' } })
 }
 
 async function salvarComUmItem() {
-  fireEvent.click(screen.getByRole('button', { name: 'Próximo - Itens' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Continuar: escolher itens' }))
   fireEvent.click(await screen.findByRole('button', { name: 'Adicionar' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Próximo - Pagamento' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Continuar: pagamento' }))
   fireEvent.click(screen.getByRole('button', { name: 'Salvar orçamento' }))
 }
 
 function enderecoEntrega() {
-  return screen.getByLabelText('Endereço de entrega')
+  return screen.getByLabelText(/^Endereço de entrega/)
 }
 
 describe('Pedido', () => {
@@ -65,6 +65,28 @@ describe('Pedido', () => {
     prepararApi()
     await renderizar()
     expect(screen.queryByRole('option', { name: 'Cliente Inativo' })).not.toBeInTheDocument()
+  })
+
+  it('explica cada campo inválido e liga a mensagem ao campo', async () => {
+    api.get.mockResolvedValue({ data: [] })
+    render(<Pedido onBack={vi.fn()} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar: escolher itens' }))
+
+    const cliente = screen.getByRole('combobox', { name: /Cliente/ })
+    expect(cliente).toHaveAttribute('aria-invalid', 'true')
+    expect(cliente).toHaveAccessibleDescription('Escolha um cliente.')
+    expect(screen.getByLabelText(/Data de entrega/)).toHaveAccessibleDescription('Escolha a data de entrega.')
+    expect(screen.getByText('Revise os campos destacados para continuar.')).toBeInTheDocument()
+  })
+
+  it('mostra a data escolhida por extenso', async () => {
+    api.get.mockResolvedValue({ data: [] })
+    render(<Pedido onBack={vi.fn()} />)
+
+    fireEvent.change(screen.getByLabelText(/Data de entrega/), { target: { value: '2099-11-29' } })
+
+    expect(screen.getByText('domingo, 29 de novembro de 2099')).toBeInTheDocument()
   })
 
   it('CEP preenche o endereço de entrega', async () => {

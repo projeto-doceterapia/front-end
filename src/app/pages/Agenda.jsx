@@ -4,14 +4,15 @@ import Calendario from '../../components/agenda/Calendario'
 import ListaPedidos from '../../components/agenda/ListaPedidos'
 import ResumoAgenda from '../../components/agenda/ResumoAgenda'
 import ConfiguracaoFarol from '../../components/agenda/ConfiguracaoFarol'
+import useSessao from '../../components/sessao/useSessao'
 import api from '../../services/api'
-import { carregarDadosTeste } from '../../services/dadosTeste'
 import FiltroPeriodoPedidos from '../../components/pedidos/FiltroPeriodoPedidos'
 import useRecortePedidos from '../../components/pedidos/useRecortePedidos'
 import { dataISO, filtroAberturaAgenda, filtroDoMes, formatarDataCompleta, periodoCobreMes } from '../../components/pedidos/filtrosUtils'
 
 export default function Agenda({ onNewOrder }) {
   const hoje = new Date()
+  const { ehDona } = useSessao()
   const recorte = useRecortePedidos(filtroAberturaAgenda)
   const { pedidos, itens, pagamentos, carregando, erro } = recorte
   const [produtos, setProdutos] = useState([])
@@ -22,44 +23,15 @@ export default function Agenda({ onNewOrder }) {
   const [erroFarol, setErroFarol] = useState('')
   const [mesExibido, setMesExibido] = useState(new Date(hoje.getFullYear(), hoje.getMonth(), 1))
   const [dataSelecionada, setDataSelecionada] = useState(dataISO(hoje))
-  const [carregandoDados, setCarregandoDados] = useState(false)
-  const [mensagem, setMensagem] = useState('')
-
-  async function buscarCatalogos() {
-    try {
-      const respostaProdutos = await api.get('/produtos')
-      setProdutos(respostaProdutos.data || [])
-    } catch (falha) {
-      console.error('Não foi possível carregar os produtos:', falha)
-    }
-
-    try {
-      const respostaFarol = await api.get('/configuracao-farol')
-      setFarol(respostaFarol.data)
-    } catch {
-      setFarol(null)
-    }
-  }
 
   useEffect(() => {
-    buscarCatalogos()
+    api.get('/produtos')
+      .then((resposta) => setProdutos(resposta.data || []))
+      .catch((falha) => console.error('Não foi possível carregar os produtos:', falha))
+    api.get('/configuracao-farol')
+      .then((resposta) => setFarol(resposta.data))
+      .catch(() => setFarol(null))
   }, [])
-
-  async function preencherDadosTeste() {
-    setCarregandoDados(true)
-    setMensagem('')
-
-    try {
-      await carregarDadosTeste()
-      await Promise.all([buscarCatalogos(), recorte.carregar(recorte.filtro)])
-      setMensagem('Dados de teste carregados. Agora crie um pedido pela tela.')
-    } catch (erro) {
-      setMensagem('Não foi possível carregar os dados. Verifique se o backend está em execução.')
-      console.error(erro)
-    } finally {
-      setCarregandoDados(false)
-    }
-  }
 
   function mudarMes(variacao) {
     const novoMes = new Date(mesExibido.getFullYear(), mesExibido.getMonth() + variacao, 1)
@@ -125,8 +97,7 @@ export default function Agenda({ onNewOrder }) {
 
   return (
     <main className="agenda-page">
-      <CabecalhoAgenda aoCriarPedido={onNewOrder} aoCarregarDadosTeste={preencherDadosTeste} carregandoDados={carregandoDados} />
-      {mensagem && <p className="form-error order-error">{mensagem}</p>}
+      <CabecalhoAgenda aoCriarPedido={onNewOrder} />
       <ResumoAgenda pedidos={pedidosDoMes} aoConfigurarFarol={abrirConfiguracaoFarol} />
       <FiltroPeriodoPedidos
         filtro={recorte.filtro}
@@ -162,6 +133,7 @@ export default function Agenda({ onNewOrder }) {
           itens={itens}
           produtos={produtos}
           dataSelecionada={dataSelecionada}
+          mostrarValores={ehDona}
         />
       </section>
       {mostrarFarol && <ConfiguracaoFarol dados={dadosFarol} aoAlterar={alterarFarol} aoSalvar={salvarFarol} aoFechar={() => setMostrarFarol(false)} salvando={salvandoFarol} erro={erroFarol} />}

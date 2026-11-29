@@ -8,18 +8,16 @@ import TabelaHistoricoPedidos from '../../components/pedidos/TabelaHistoricoPedi
 import FiltroPeriodoPedidos from '../../components/pedidos/FiltroPeriodoPedidos'
 import useRecortePedidos from '../../components/pedidos/useRecortePedidos'
 import api from '../../services/api'
-import { dataPedido, substituirPedido } from '../../components/pedidos/pedidoUtils'
+import { STATUS_PEDIDO, dataPedido, substituirPedido } from '../../components/pedidos/pedidoUtils'
 import { dataISO, filtroAberturaHistorico, formatarDataCompleta } from '../../components/pedidos/filtrosUtils'
+import useSessao from '../../components/sessao/useSessao'
 
 const ITENS_POR_PAGINA = 8
 const PERIODOS = [['todos', 'Todos'], ['hoje', 'Hoje'], ['semana', 'Esta semana'], ['mes', 'Este mês']]
-const ETAPAS = [
-  ['todos', 'Todos'], ['ORCAMENTO', 'Orçamento'], ['AGUARDANDO_SINAL', 'Aguard. sinal 50%'],
-  ['ESPERANDO_FAZER', 'Aguard. produção'], ['EM_PRODUCAO', 'Em produção'],
-  ['AGUARDANDO_ENTREGA', 'Aguard. entrega'], ['ENTREGUE', 'Entregue'], ['CANCELADO', 'Cancelado'],
-]
+const ETAPAS = [['todos', 'Todos'], ...Object.entries(STATUS_PEDIDO)]
 
 export default function HistoricoPedidos({ onNewOrder }) {
+  const { ehDona } = useSessao()
   const recorte = useRecortePedidos(filtroAberturaHistorico)
   const { pedidos, setPedidos, itens, pagamentos, carregando, erro } = recorte
   const [clientes, setClientes] = useState([])
@@ -98,7 +96,7 @@ export default function HistoricoPedidos({ onNewOrder }) {
       <section className="history-panel" aria-busy={carregando}>
         <div className="history-controls">
           <div className="history-periods"><span>Período:</span>{PERIODOS.map(([valor, texto]) => <button type="button" className={periodo === valor ? 'selected' : ''} key={valor} onClick={() => alterarFiltro(setPeriodo, valor)}>{texto}</button>)}</div>
-          <div className="history-stages"><span>Filtrar por etapa</span><div>{ETAPAS.map(([valor, texto]) => <button type="button" className={etapa === valor ? 'selected' : ''} key={valor} onClick={() => alterarFiltro(setEtapa, valor)}>{texto}<b>{valor === 'todos' ? pedidos.length : pedidos.filter((pedido) => pedido.statusPedido === valor).length}</b></button>)}</div></div>
+          <div className="history-stages"><span>Filtrar por etapa</span><div>{ETAPAS.map(([valor, texto]) => <button type="button" className={etapa === valor ? 'selected' : ''} aria-pressed={etapa === valor} key={valor} onClick={() => alterarFiltro(setEtapa, valor)}>{valor !== 'todos' && <i className={`chip-dot status-${valor.toLowerCase()}`} aria-hidden="true" />}{texto}<b>{valor === 'todos' ? pedidos.length : pedidos.filter((pedido) => pedido.statusPedido === valor).length}</b></button>)}</div></div>
           <label className="history-search"><Search size={17} /><input value={busca} onChange={(evento) => alterarFiltro(setBusca, evento.target.value)} placeholder="Buscar por cliente, código ou produto..." /></label>
         </div>
         {erro && <p className="orders-error" role="alert">{erro}</p>}
@@ -111,6 +109,7 @@ export default function HistoricoPedidos({ onNewOrder }) {
             itens={itens}
             produtos={produtos}
             pagamentos={pagamentos}
+            ehDona={ehDona}
             onAbrir={(pedido) => setAberto({ id: pedido.idPedido, modo: 'detalhe' })}
             onEditar={(pedido) => setAberto({ id: pedido.idPedido, modo: 'editar' })}
           />

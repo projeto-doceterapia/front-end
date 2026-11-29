@@ -7,6 +7,7 @@ import PainelPedido from '../../components/pedidos/PainelPedido'
 import ResumoPedidos from '../../components/pedidos/ResumoPedidos'
 import FiltroPeriodoPedidos from '../../components/pedidos/FiltroPeriodoPedidos'
 import useRecortePedidos from '../../components/pedidos/useRecortePedidos'
+import useSessao from '../../components/sessao/useSessao'
 import api from '../../services/api'
 import { dataPedido, pagamentoDoPedido, STATUS_PEDIDO, substituirPedido } from '../../components/pedidos/pedidoUtils'
 import { dataISO, filtroAberturaProducao, formatarDataCompleta, STATUS_PRODUCAO } from '../../components/pedidos/filtrosUtils'
@@ -24,6 +25,7 @@ const FILTROS = [
 const OPCOES_STATUS = STATUS_PRODUCAO.map((status) => [status, STATUS_PEDIDO[status]])
 
 export default function Producao({ onNewOrder }) {
+  const { ehDona } = useSessao()
   const recorte = useRecortePedidos(filtroAberturaProducao)
   const { pedidos, setPedidos, itens, pagamentos, carregando, erro } = recorte
   const [clientes, setClientes] = useState([])
@@ -124,6 +126,7 @@ export default function Producao({ onNewOrder }) {
             itens={itens}
             produtos={produtos}
             pagamento={pagamentoDoPedido(pedido, pagamentos)}
+            mostrarPagamento={ehDona}
             onAbrir={() => setAberto({ id: pedido.idPedido, modo: 'detalhe' })}
             onPedidoAtualizado={atualizarNaLista}
           />
