@@ -74,3 +74,16 @@ test.describe('Topbar com texto ampliado no celular', () => {
     expect(foraDaTela).toBe(false)
   })
 })
+
+test.describe('Agenda com texto ampliado no celular', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('não rola para o lado em 180%', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('doceterapia-font-scale', '1.8'))
+    await simularApi(page, { logado: true, dados: 'exemplo' })
+    await page.goto('/')
+    await expect(page.getByRole('heading', { name: 'Agenda', level: 1 })).toBeVisible()
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+  })
+})
