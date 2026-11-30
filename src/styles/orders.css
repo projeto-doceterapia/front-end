@@ -589,9 +589,6 @@ button {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
-  max-height: 270px;
-  overflow: auto;
-  padding-right: var(--space-2);
 }
 
 .product {
@@ -1252,7 +1249,19 @@ button {
 
 @media (max-width: 480px) {
   .agenda-heading {
+    flex-wrap: wrap;
     gap: 12px;
+  }
+
+  .agenda-actions,
+  .calendar-header,
+  .calendar-actions {
+    flex-wrap: wrap;
+  }
+
+  .calendar-header {
+    gap: var(--space-2);
+    padding-block: var(--space-2);
   }
 
   .agenda-heading h1,
@@ -1261,7 +1270,9 @@ button {
   }
 
   .primary-button {
+    max-width: 100%;
     padding: 0 10px;
+    white-space: normal;
   }
 
   .steps {
@@ -1923,6 +1934,16 @@ button {
   .product-price,
   .client-metric {
     min-width: 75px;
+  }
+}
+/* Between phone and desktop the metrics drop below the contact data instead of squeezing it. */
+@media (min-width: 651px) and (max-width: 900px) {
+  .client-row {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+  .client-data {
+    flex-basis: 100%;
   }
 }
 @media (max-width: 650px) {
