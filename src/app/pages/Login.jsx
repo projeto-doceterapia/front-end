@@ -41,6 +41,7 @@ export default function Login() {
     setLoading(true);
     try {
       await entrar(email, password);
+      toast.limpar();
     } catch (erro) {
       setLoading(false);
       toast.erro(mensagemDeErro(erro));
