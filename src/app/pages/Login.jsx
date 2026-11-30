@@ -1,51 +1,52 @@
-import { useEffect, useRef, useState } from "react";
-import { Eye, EyeOff, Lock, Mail } from "lucide-react";
-import logoImage from "../../assets/logo.png";
-import useToast from "../../components/feedback/useToast";
-import { NOME_NEGOCIO } from "../../components/identidade";
-import useSessao from "../../components/sessao/useSessao";
-import { ehFalhaAoBuscarUsuario } from "../../services/sessao";
+import { useEffect, useRef, useState } from 'react'
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react'
+import logoImage from '../../assets/logo.png'
+import useToast from '../../components/feedback/useToast'
+import { NOME_NEGOCIO } from '../../components/identidade'
+import useSessao from '../../components/sessao/useSessao'
+import { ehFalhaAoBuscarUsuario } from '../../services/sessao'
 
 function mensagemDeErro(erro) {
   if (ehFalhaAoBuscarUsuario(erro)) {
-    return "Não foi possível iniciar a sessão. Tente novamente.";
+    return 'Não foi possível iniciar a sessão. Tente novamente.'
   }
-  const status = erro.response?.status;
+  const status = erro.response?.status
   if (status >= 400 && status < 500) {
-    return "E-mail ou senha inválidos. Tente novamente.";
+    return 'E-mail ou senha inválidos. Tente novamente.'
   }
-  return "Não foi possível entrar agora. Tente novamente em instantes.";
+  return 'Não foi possível entrar agora. Tente novamente em instantes.'
 }
 
 export default function Login() {
-  const { entrar } = useSessao();
-  const toast = useToast();
-  const campoEmail = useRef(null);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const { entrar } = useSessao()
+  const toast = useToast()
+  const campoEmail = useRef(null)
+  const [email, setEmail] = useState('')
+  const [senha, setSenha] = useState('')
+  const [mostrarSenha, setMostrarSenha] = useState(false)
+  const [carregando, setCarregando] = useState(false)
+  const [erro, setErro] = useState('')
 
   useEffect(() => {
-    campoEmail.current.focus();
-  }, []);
+    campoEmail.current.focus()
+  }, [])
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    setError("");
-    if (!email.trim() || !password.trim()) {
-      setError("Preencha e-mail e senha para continuar.");
-      return;
+  const tratarLogin = async (evento) => {
+    evento.preventDefault()
+    setErro('')
+    if (!email.trim() || !senha.trim()) {
+      setErro('Preencha e-mail e senha para continuar.')
+      return
     }
-    setLoading(true);
+    setCarregando(true)
     try {
-      await entrar(email, password);
-    } catch (erro) {
-      setLoading(false);
-      toast.erro(mensagemDeErro(erro));
+      await entrar(email, senha)
+      toast.limpar()
+    } catch (falha) {
+      setCarregando(false)
+      toast.erro(mensagemDeErro(falha))
     }
-  };
+  }
 
   return (
     <main className="login-page">
@@ -80,9 +81,9 @@ export default function Login() {
               </p>
             </div>
 
-            <form onSubmit={handleLogin} className="login-form">
+            <form onSubmit={tratarLogin} className="login-form">
               <div className="form-field">
-                <label htmlFor="email"> 
+                <label htmlFor="email">
                   E-mail
                 </label>
                 <div className="input-wrapper">
@@ -92,32 +93,32 @@ export default function Login() {
                     ref={campoEmail}
                     type="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(evento) => setEmail(evento.target.value)}
                     placeholder="seu@email.com"
                   />
                 </div>
               </div>
 
               <div className="form-field">
-                <label htmlFor="password"> 
+                <label htmlFor="password">
                   Senha
                 </label>
                 <div className="input-wrapper">
                   <Lock className="field-icon" aria-hidden="true" />
                   <input
                     id="password"
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    type={mostrarSenha ? 'text' : 'password'}
+                    value={senha}
+                    onChange={(evento) => setSenha(evento.target.value)}
                     placeholder="••••••••"
                   />
                   <button
                     type="button"
-                    onClick={() => setShowPassword(!showPassword)}
+                    onClick={() => setMostrarSenha(!mostrarSenha)}
                     className="password-toggle"
-                    aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                    aria-label={mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
                   >
-                    {showPassword ? (
+                    {mostrarSenha ? (
                       <EyeOff aria-hidden="true" />
                     ) : (
                       <Eye aria-hidden="true" />
@@ -126,24 +127,24 @@ export default function Login() {
                 </div>
               </div>
 
-              {error && (
+              {erro && (
                 <p className="form-error" role="alert">
-                  {error}
+                  {erro}
                 </p>
               )}
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={carregando}
                 className="login-submit"
               >
-                {loading ? (
+                {carregando ? (
                   <span className="loading-state">
                     <span className="loading-spinner" />
                     Entrando...
                   </span>
                 ) : (
-                  "Entrar no sistema"
+                  'Entrar no sistema'
                 )}
               </button>
             </form>
@@ -155,5 +156,5 @@ export default function Login() {
         </p>
       </div>
     </main>
-  );
+  )
 }

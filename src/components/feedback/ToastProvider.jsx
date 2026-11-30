@@ -39,7 +39,8 @@ export default function ToastProvider({ children }) {
   const toast = useMemo(() => ({
     sucesso: (mensagem) => adicionar('sucesso', mensagem),
     erro: (mensagem) => adicionar('erro', mensagem),
-  }), [adicionar])
+    limpar: () => publicar([]),
+  }), [adicionar, publicar])
 
   function renderizarAvisos(tipo) {
     return avisos

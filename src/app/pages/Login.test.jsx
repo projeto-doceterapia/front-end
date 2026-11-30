@@ -52,6 +52,25 @@ describe('Login', () => {
     expect(falsa.chamadasDe(ME)).toHaveLength(2)
   })
 
+  it('tira o aviso de erro ao entrar depois de errar a senha', async () => {
+    let tentativas = 0
+    const falsa = await abrirLogin({
+      [LOGIN]: () => {
+        tentativas += 1
+        if (tentativas === 1) return { status: 401 }
+        falsa.rotas[ME] = { status: 200, data: DONA }
+        return { status: 200, data: { userId: 1, nome: 'Dona Exemplo', email: 'dona@exemplo.com', token: 'jwt-ficticio' } }
+      },
+    })
+
+    enviar()
+    await screen.findByText('E-mail ou senha inválidos. Tente novamente.')
+    enviar()
+
+    expect(await screen.findByText('Dona Exemplo')).toBeInTheDocument()
+    expect(screen.queryByText('E-mail ou senha inválidos. Tente novamente.')).not.toBeInTheDocument()
+  })
+
   it('mostra erro com credenciais inválidas', async () => {
     const falsa = await abrirLogin({ [LOGIN]: { status: 401 } })
 

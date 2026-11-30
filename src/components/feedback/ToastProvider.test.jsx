@@ -216,6 +216,17 @@ describe('ToastProvider', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
+  it('limpa todos os avisos de uma vez', () => {
+    renderizar()
+    sucesso('Pedido salvo.')
+    erro('Falha ao salvar.')
+
+    act(() => toastAtual.limpar())
+
+    expect(regiaoSucesso().queryByText('Pedido salvo.')).not.toBeInTheDocument()
+    expect(regiaoErro().queryByText('Falha ao salvar.')).not.toBeInTheDocument()
+  })
+
   it('falha fora do provider', () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
 
