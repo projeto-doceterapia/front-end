@@ -60,3 +60,17 @@ test.describe('Produção com texto ampliado', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
   })
 })
+
+test.describe('Topbar com texto ampliado no celular', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('mantém usuário e sair dentro da tela em 180%', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('doceterapia-font-scale', '1.8'))
+    await simularApi(page, { logado: true, dados: 'exemplo' })
+    await page.goto('/')
+    await expect(page.getByRole('button', { name: /Sair/ })).toBeVisible()
+
+    const foraDaTela = await page.evaluate(() => document.querySelector('.topbar-actions').getBoundingClientRect().right > window.innerWidth + 1)
+    expect(foraDaTela).toBe(false)
+  })
+})
