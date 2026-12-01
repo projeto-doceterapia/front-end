@@ -14,7 +14,10 @@ for (const largura of LARGURAS) {
         await page.goto('/')
 
         const menu = page.getByRole('navigation', { name: 'Navegação principal' })
-        await menu.getByRole('button', { name: tela, exact: true }).click()
+        const botao = menu.getByRole('button', { name: tela, exact: true })
+        // In the compact menu the order screens sit behind the Pedidos icon.
+        if (!(await botao.isVisible())) await menu.getByRole('button', { name: 'Pedidos', exact: true }).click()
+        await botao.click()
         await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
 
         if (process.env.CAPTURAS) {

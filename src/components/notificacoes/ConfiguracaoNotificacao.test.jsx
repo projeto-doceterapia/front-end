@@ -27,7 +27,7 @@ const CONFIG = {
   assistenteAtivo: true,
 }
 
-const ROTULOS_ALERTAS = ['Resumo de início do dia', 'Resumo de fim do dia', 'Alerta de estoque baixo', 'Alerta de dia lotado']
+const ROTULOS_ALERTAS = ['Resumo de início do dia', 'Resumo de fim do dia', 'Alerta de estoque baixo', 'Alerta de dia sobrecarregado']
 
 describe('botão de notificação de teste', () => {
   beforeEach(() => {

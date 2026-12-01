@@ -30,8 +30,8 @@ describe('GerenciarUsuarios', () => {
     const lista = await screen.findByRole('list')
     expect(within(lista).getByText('Dona Exemplo')).toBeInTheDocument()
     expect(within(lista).getByText('ajudante@exemplo.com')).toBeInTheDocument()
-    expect(within(lista).getByText('Dona')).toBeInTheDocument()
-    expect(within(lista).getByText('Funcionária')).toBeInTheDocument()
+    expect(within(lista).getByText('Gestão')).toBeInTheDocument()
+    expect(within(lista).getByText('Equipe')).toBeInTheDocument()
     expect(api.get).toHaveBeenCalledWith('/usuarios')
   })
 

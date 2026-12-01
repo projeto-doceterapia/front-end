@@ -20,7 +20,7 @@ export default function ConfiguracaoFarol({ dados, aoAlterar, aoSalvar, aoFechar
           </label>
           <label><span className="farol-dot red" /> Limite vermelho
             <input name="limiteVermelho" type="number" min="0" value={dados.limiteVermelho} onChange={aoAlterar} placeholder="Ex.: 5" />
-            <small>A partir desta quantidade, o dia fica lotado.</small>
+            <small>A partir desta quantidade, o dia fica sobrecarregado.</small>
           </label>
         </div>
 

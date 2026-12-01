@@ -1,4 +1,4 @@
-export const ROTULOS_PERFIL = { DONA: 'Dona', FUNCIONARIA: 'Funcionária' }
+export const ROTULOS_PERFIL = { DONA: 'Gestão', FUNCIONARIA: 'Equipe' }
 
 export const DESCRICOES_PERFIL = {
   DONA: 'Acesso administrativo: vê tudo, incluindo valores, custos e gestão de acessos.',

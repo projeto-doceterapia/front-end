@@ -27,7 +27,7 @@ const ALERTAS = [
   { campo: 'resumoInicioDiaAtivo', rotulo: 'Resumo de início do dia' },
   { campo: 'resumoFimDiaAtivo', rotulo: 'Resumo de fim do dia' },
   { campo: 'estoqueBaixoAtivo', rotulo: 'Alerta de estoque baixo' },
-  { campo: 'diaLotadoAtivo', rotulo: 'Alerta de dia lotado' },
+  { campo: 'diaLotadoAtivo', rotulo: 'Alerta de dia sobrecarregado' },
 ]
 
 function rotuloBotaoTeste(enviando, segundos) {

@@ -1,21 +1,30 @@
 import { Settings2 } from 'lucide-react'
 import useSessao from '../sessao/useSessao'
+import { plural } from '../formatos'
+import { contarDiasPorNivel } from './farolUtils'
 
-export default function ResumoAgenda({ pedidos, aoConfigurarFarol }) {
+// Order counts and day counts sit in separate labelled groups, each value carrying its unit.
+export default function ResumoAgenda({ pedidos, niveis = {}, aoConfigurarFarol }) {
   const { ehDona } = useSessao()
-  const quantidade = (status) => pedidos.filter((pedido) => pedido.statusPedido === status).length
+  const entregues = pedidos.filter((pedido) => pedido.statusPedido === 'ENTREGUE').length
+  const dias = contarDiasPorNivel(Object.values(niveis))
 
   return (
     <div className="agenda-stats">
-      <strong>{pedidos.length} <span>Pedidos no mês</span></strong>
-      <i />
-      <strong className="orange">{quantidade('AGUARDANDO_SINAL')} <span>Aguardando sinal</span></strong>
-      <i />
-      <strong className="amber">{quantidade('ESPERANDO_FAZER')} <span>Aguardando produção</span></strong>
-      <i />
-      <strong className="blue">{quantidade('EM_PRODUCAO')} <span>Em produção</span></strong>
-      <i />
-      <strong className="purple">{quantidade('AGUARDANDO_ENTREGA')} <span>Aguardando entrega</span></strong>
+      <section className="agenda-stats-grupo" aria-label="Pedidos do mês">
+        <small>Pedidos</small>
+        <strong>{plural(pedidos.length, 'pedido', 'pedidos')} <span>no mês</span></strong>
+        <i />
+        <strong className="green">{entregues}/{plural(pedidos.length, 'pedido', 'pedidos')} <span>entregues</span></strong>
+      </section>
+      <section className="agenda-stats-grupo" aria-label="Dias do mês">
+        <small>Dias</small>
+        <strong className="green">{plural(dias.livreOuPouca, 'dia', 'dias')} <span>{dias.livreOuPouca === 1 ? 'livre ou com pouca demanda' : 'livres ou com pouca demanda'}</span></strong>
+        <i />
+        <strong className="amber">{plural(dias.quase, 'dia', 'dias')} <span>{dias.quase === 1 ? 'quase cheio' : 'quase cheios'}</span></strong>
+        <i />
+        <strong className="red">{plural(dias.sobrecarregado, 'dia', 'dias')} <span>{dias.sobrecarregado === 1 ? 'sobrecarregado' : 'sobrecarregados'}</span></strong>
+      </section>
 
       {ehDona && (
         <button className="outline-button" onClick={aoConfigurarFarol}>

@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CircleCheck, Package, Pencil, Plus, Search, Trash2, TrendingDown, TriangleAlert } from 'lucide-react'
+import { CircleCheck, Info, ListChecks, Package, PackagePlus, Pencil, Plus, Search, Trash2, TrendingDown, TriangleAlert } from 'lucide-react'
 import api from '../../services/api'
 import ModalEstoque from '../../components/estoque/ModalEstoque'
 import MovimentacoesEstoque from '../../components/estoque/MovimentacoesEstoque'
+import EntradaEstoque from '../../components/estoque/EntradaEstoque'
+import ListaCompras from '../../components/estoque/ListaCompras'
+import useSessao from '../../components/sessao/useSessao'
+import useToast from '../../components/feedback/useToast'
 import { ROTULOS_NIVEL, faltaParaMinimo, mensagemErro, nivelEstoque, numeroDecimal, unidades } from '../../components/estoque/estoqueUtils'
 import { PageTop } from './Produtos'
 import '../../styles/estoque.css'
@@ -15,14 +19,20 @@ const niveis = {
 }
 const normalizar = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
+const LEGENDA_STATUS = 'Crítico: até metade do mínimo. Baixo: abaixo do mínimo. Normal: no mínimo ou acima.'
+
 export default function Estoque() {
+  const { ehDona } = useSessao()
+  const toast = useToast()
   const [insumos, setInsumos] = useState([])
   const [categorias, setCategorias] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [busca, setBusca] = useState('')
   const [nivel, setNivel] = useState('todos')
-  const [categoria, setCategoria] = useState('')
+  const [categoriasSelecionadas, setCategoriasSelecionadas] = useState([])
+  const [listaAberta, setListaAberta] = useState(false)
+  const [versaoMovimentos, setVersaoMovimentos] = useState(0)
   const [ordem, setOrdem] = useState('critico')
   const [modal, setModal] = useState(null)
   const [edicao, setEdicao] = useState(null)
@@ -65,7 +75,7 @@ export default function Estoque() {
 
   const visiveis = useMemo(() => insumos.filter((item) => (
     normalizar(item.nome).includes(normalizar(busca.trim())) &&
-    (!categoria || String(item.categoriaId) === categoria) &&
+    (!categoriasSelecionadas.length || categoriasSelecionadas.includes(String(item.categoriaId))) &&
     (nivel === 'todos' || nivelEstoque(item).status === nivel)
   )).sort((a, b) => {
     if (ordem === 'nome') return a.nome.localeCompare(b.nome, 'pt-BR')
@@ -73,7 +83,19 @@ export default function Estoque() {
     return ordem === 'maior'
       ? nivelEstoque(b).proporcao - nivelEstoque(a).proporcao
       : prioridade[nivelEstoque(a).status] - prioridade[nivelEstoque(b).status]
-  }), [insumos, busca, categoria, nivel, ordem])
+  }), [insumos, busca, categoriasSelecionadas, nivel, ordem])
+
+  function alternarCategoria(id) {
+    setCategoriasSelecionadas((atuais) => atuais.includes(id) ? atuais.filter((atual) => atual !== id) : [...atuais, id])
+  }
+
+  function registrouEntrada(insumo, quantidadeEntrada) {
+    setInsumos((atuais) => atuais.map((item) => item.idInsumo === insumo.idInsumo
+      ? { ...item, quantidadeAtual: Number(item.quantidadeAtual) + quantidadeEntrada } : item))
+    setVersaoMovimentos((valor) => valor + 1)
+    setModal(null)
+    toast.sucesso(`Entrada de ${insumo.nome} registrada.`)
+  }
 
   function abrir(item = null) {
     setEdicao(item)
@@ -139,14 +161,26 @@ export default function Estoque() {
     finally { setOcupado(false) }
   }
 
+  if (listaAberta) return <ListaCompras insumos={insumos} onBack={() => setListaAberta(false)} />
+
+  const indisponivel = carregando || Boolean(erro)
+
   return (
     <main className="stock-page">
       <PageTop titulo="Estoque" subtitulo="Controle seus insumos e acompanhe alertas de baixo nível">
-        <button type="button" className="primary-button" onClick={() => abrir()} disabled={carregando || Boolean(erro)}><Plus size={18} /> Novo Insumo</button>
+        <div className="stock-acoes-topo">
+          <button type="button" className="stock-secondary botao-preenche" onClick={() => setListaAberta(true)} disabled={indisponivel}><ListChecks size={16} aria-hidden="true" /> Gerar lista de compras</button>
+          <button type="button" className="stock-secondary botao-preenche" onClick={() => setModal('entrada')} disabled={indisponivel || !insumos.length}><PackagePlus size={16} aria-hidden="true" /> Registrar entrada</button>
+          <button type="button" className="primary-button" onClick={() => abrir()} disabled={indisponivel}><Plus size={18} /> Novo Insumo</button>
+        </div>
       </PageTop>
       <section className="stock-summaries" aria-label="Resumo do estoque">
         {[{ id: 'total', titulo: 'Total de insumos', Icone: Package, valor: insumos.length }, ...Object.entries(niveis).map(([id, dados]) => ({ id, ...dados, valor: contagens[id] }))].map(({ id, titulo, Icone, valor }) => (
-          <article className={`stock-summary stock-${id}`} key={id}><div><span className="stock-summary-icon"><Icone size={13} /></span><span>{titulo}</span></div><strong>{carregando || erro ? '—' : valor}</strong></article>
+          <button type="button" className={`stock-summary stock-summary-botao stock-${id}`} key={id}
+            aria-pressed={id === 'total' ? nivel === 'todos' : nivel === id}
+            onClick={() => setNivel(id === 'total' || nivel === id ? 'todos' : id)}>
+            <div><span className="stock-summary-icon"><Icone size={13} aria-hidden="true" /></span><span>{titulo}</span></div><strong>{carregando || erro ? '—' : valor}</strong>
+          </button>
         ))}
       </section>
       <section className="stock-panel" aria-label="Insumos em estoque">
@@ -155,13 +189,15 @@ export default function Estoque() {
           <div className="stock-level-filters" aria-label="Filtrar por nível">
             {[['todos', 'Todos'], ...Object.entries(niveis).map(([id, dados]) => [id, dados.nome])].map(([id, nome]) => <button key={id} aria-pressed={nivel === id} className={nivel === id ? 'selected' : ''} onClick={() => setNivel(id)}>{nome}</button>)}
           </div>
-          <select aria-label="Filtrar por categoria" value={categoria} onChange={(event) => setCategoria(event.target.value)}><option value="">Categoria</option>{categorias.map((item) => <option key={item.idCategoriaInsumo} value={item.idCategoriaInsumo}>{item.nome}</option>)}</select>
           <select aria-label="Ordenar insumos" value={ordem} onChange={(event) => setOrdem(event.target.value)}><option value="critico">Mais crítico</option><option value="maior">Maior nível</option><option value="nome">Nome A–Z</option></select>
         </div>
-        <p className="stock-legend">Crítico: até metade do mínimo. Baixo: abaixo do mínimo. Normal: no mínimo ou acima.</p>
-        <div className="stock-categories"><span>Categorias:</span>{categorias.map((item) => <button key={item.idCategoriaInsumo} aria-pressed={categoria === String(item.idCategoriaInsumo)} className={categoria === String(item.idCategoriaInsumo) ? 'selected' : ''} onClick={() => setCategoria(categoria === String(item.idCategoriaInsumo) ? '' : String(item.idCategoriaInsumo))}>{item.nome}</button>)}<button className="stock-add-category" disabled={carregando || Boolean(erro)} onClick={() => { setForm({ nome: '' }); setErroModal(''); setModal('categoria') }}><Plus size={10} /> Nova</button></div>
+        <div className="stock-categories"><span>Categorias:</span>{categorias.map((item) => {
+          const id = String(item.idCategoriaInsumo)
+          const marcada = categoriasSelecionadas.includes(id)
+          return <button key={id} type="button" aria-pressed={marcada} className={marcada ? 'selected' : ''} onClick={() => alternarCategoria(id)}>{item.nome}</button>
+        })}<button className="stock-add-category" disabled={carregando || Boolean(erro)} onClick={() => { setForm({ nome: '' }); setErroModal(''); setModal('categoria') }}><Plus size={10} /> Nova</button></div>
         <div className="stock-table-scroll"><table className="stock-table">
-          <thead><tr><th>Insumo</th><th>Categoria</th><th>Quantidade</th><th>Mínimo</th><th>Nível</th><th>Status</th><th><span className="stock-sr-only">Ações</span></th></tr></thead>
+          <thead><tr><th>Insumo</th><th>Categoria</th><th>Quantidade</th><th>Mínimo</th><th>Nível</th><th>Status<span className="stock-info"><button type="button" aria-label="Como o status é calculado" aria-describedby="stock-legenda-status"><Info size={13} aria-hidden="true" /></button><span role="tooltip" id="stock-legenda-status">{LEGENDA_STATUS}</span></span></th><th><span className="stock-sr-only">Ações</span></th></tr></thead>
           <tbody>{!carregando && !erro && visiveis.map((item) => {
             const { status, percentual } = nivelEstoque(item)
             const { nome, Icone } = niveis[status]
@@ -180,8 +216,9 @@ export default function Estoque() {
         {erro && <div className="stock-empty" role="alert"><p>{erro}</p><button className="stock-secondary" onClick={carregar}>Tentar novamente</button></div>}
         {!carregando && !erro && !visiveis.length && <p className="stock-empty">{insumos.length ? 'Nenhum insumo encontrado para os filtros selecionados.' : 'Nenhum insumo cadastrado. Adicione seu primeiro insumo.'}</p>}
       </section>
-      {!carregando && !erro && <MovimentacoesEstoque insumos={insumos} />}
-      {modal && <ModalEstoque titulo={modal === 'categoria' ? 'Nova categoria' : edicao ? 'Editar insumo' : 'Novo insumo'} subtitulo={modal === 'categoria' ? 'Informe o nome da nova categoria' : 'Preencha os dados do insumo'} aoFechar={fechar} ocupado={ocupado}>
+      {!carregando && !erro && <MovimentacoesEstoque key={versaoMovimentos} insumos={insumos} />}
+      {modal === 'entrada' && <EntradaEstoque insumos={insumos} ehDona={ehDona} aoFechar={() => setModal(null)} aoRegistrar={registrouEntrada} />}
+      {modal && modal !== 'entrada' && <ModalEstoque titulo={modal === 'categoria' ? 'Nova categoria' : edicao ? 'Editar insumo' : 'Novo insumo'} subtitulo={modal === 'categoria' ? 'Informe o nome da nova categoria' : 'Preencha os dados do insumo'} aoFechar={fechar} ocupado={ocupado}>
         <form className="stock-form" onSubmit={modal === 'categoria' ? salvarCategoria : salvar}>
           <fieldset disabled={ocupado}>
             <label className="stock-full">{modal === 'categoria' ? 'Nome da categoria' : 'Nome do insumo'}<input autoFocus required maxLength={45} name="nome" value={form.nome} onChange={alterar} placeholder={modal === 'categoria' ? 'Ex.: Base' : 'Ex.: Farinha de trigo'} /></label>

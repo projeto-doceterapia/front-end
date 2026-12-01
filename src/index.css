@@ -101,8 +101,42 @@ body {
   color: var(--primary-foreground);
 }
 
+.sidebar-item-linha {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sidebar-item-linha .sidebar-item {
+  padding-right: 40px;
+}
+
 .sidebar-chevron {
-  margin-left: auto;
+  position: absolute;
+  right: 4px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #d8cbc7;
+  transition: transform 0.2s ease;
+}
+
+.sidebar-chevron:hover {
+  color: var(--primary-foreground);
+}
+
+.sidebar-chevron.fechado {
+  transform: rotate(-90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-chevron {
+    transition: none;
+  }
 }
 
 .sidebar-submenu {
@@ -209,20 +243,24 @@ body {
   white-space: nowrap;
 }
 
-.sidebar.recolhida .sidebar-item {
+.sidebar.recolhida .sidebar-item,
+.sidebar.recolhida .sidebar-item-linha .sidebar-item {
   justify-content: center;
   padding: 0;
 }
 
-.sidebar.recolhida .sidebar-submenu {
-  margin-left: 0;
-  padding-left: 0;
-  border-left: 0;
+/* Compact menu: the Pedidos options open inline under its icon, as icons only (labels stay for screen readers). */
+.sidebar.recolhida .sidebar-flyout {
+  margin: var(--space-1) 0;
+  padding: var(--space-1) 0;
+  border-left: none;
+  border-top: 1px solid #765247;
+  border-bottom: 1px solid #765247;
   justify-items: center;
 }
 
-.sidebar.recolhida .sidebar-submenu button {
+.sidebar.recolhida .sidebar-flyout button {
   justify-content: center;
-  width: 100%;
-  min-height: 32px;
+  width: 40px;
+  padding: 0;
 }

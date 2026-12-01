@@ -1,4 +1,4 @@
-import { Edit3, Package, Plus, Search } from 'lucide-react'
+import { Package, Plus, Search } from 'lucide-react'
 import { useState } from 'react'
 
 export default function CatalogoProdutos({ produtos, aoAdicionar, dinheiro }) {
@@ -30,7 +30,6 @@ export default function CatalogoProdutos({ produtos, aoAdicionar, dinheiro }) {
 function Produto({ produto, aoAdicionar, dinheiro }) {
   return (
     <article className="product">
-      <Edit3 size={16} />
       <strong>{produto.nome}</strong>
       <small>{produto.categoriaNome || 'Sem categoria'}</small>
       <b>{dinheiro(produto.precoAtual)}</b>

@@ -73,7 +73,7 @@ function pedirNovoCliente(texto) {
 }
 
 function completarCliente(dialogo) {
-  fireEvent.change(within(dialogo).getByLabelText('Telefone'), { target: { value: '+55 11 90000-0007' } })
+  fireEvent.change(within(dialogo).getByLabelText(/^Telefone/), { target: { value: '+55 11 90000-0007' } })
   fireEvent.change(within(dialogo).getByLabelText(/^Endereço/), { target: { value: 'Rua Exemplo, 10' } })
   fireEvent.click(within(dialogo).getByRole('button', { name: 'Salvar cliente' }))
 }
@@ -90,7 +90,7 @@ describe('App - rascunho do pedido', () => {
 
     pedirNovoCliente('Cliente Novo')
     const dialogo = await screen.findByRole('dialog', { name: 'Novo cliente' })
-    expect(within(dialogo).getByLabelText('Nome')).toHaveValue('Cliente Novo')
+    expect(within(dialogo).getByLabelText(/^Nome/)).toHaveValue('Cliente Novo')
     completarCliente(dialogo)
 
     await screen.findByRole('heading', { name: 'Registrar Pedido' })
@@ -109,7 +109,7 @@ describe('App - rascunho do pedido', () => {
 
     pedirNovoCliente('11900000007')
     const dialogo = await screen.findByRole('dialog', { name: 'Novo cliente' })
-    expect(within(dialogo).getByLabelText('Telefone')).toHaveValue('11900000007')
+    expect(within(dialogo).getByLabelText(/^Telefone/)).toHaveValue('(11) 90000-0007')
     fireEvent.click(within(dialogo).getByRole('button', { name: 'Fechar' }))
 
     await screen.findByRole('heading', { name: 'Registrar Pedido' })

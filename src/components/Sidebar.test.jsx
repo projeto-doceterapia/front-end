@@ -17,11 +17,11 @@ describe('Sidebar', () => {
     render(<Sidebar telaAtual="agenda" aoNavegar={vi.fn()} />)
 
     expect(itensPrincipais().map((item) => item.textContent)).toEqual([
-      'Agenda', 'Visão Geral', 'Produção', 'Clientes', 'Pedidos', 'Produtos', 'Estoque',
+      'Agenda', 'Visão Geral', 'Clientes', 'Pedidos', 'Produtos', 'Estoque',
     ])
     const submenu = screen.getByRole('navigation').querySelector('.sidebar-submenu')
     expect(within(submenu).getAllByRole('button').map((botao) => botao.textContent)).toEqual([
-      'Registrar Pedido', 'Histórico',
+      'Produção', 'Registrar Pedido', 'Histórico',
     ])
   })
 
@@ -29,19 +29,23 @@ describe('Sidebar', () => {
     render(<Sidebar telaAtual="agenda" aoNavegar={vi.fn()} />)
 
     for (const botao of within(screen.getByRole('navigation')).getAllByRole('button')) {
+      if (botao.classList.contains('sidebar-chevron')) {
+        expect(botao).toHaveAccessibleName('Recolher opções de Pedidos')
+        continue
+      }
       expect(botao.textContent.trim()).not.toBe('')
       expect(botao).toHaveAccessibleName(botao.textContent.trim())
     }
     expect(estilos).not.toMatch(/\.sidebar-rotulo[^{]*\{[^}]*display:\s*none/)
   })
 
-  it('navega para Produção como item próprio e marca a página atual', () => {
+  it('navega para Produção dentro de Pedidos e marca a página atual', () => {
     const aoNavegar = vi.fn()
     render(<Sidebar telaAtual="producao" aoNavegar={aoNavegar} />)
 
     const producao = screen.getByRole('button', { name: 'Produção' })
     expect(producao).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('button', { name: 'Pedidos' })).not.toHaveAttribute('aria-current')
+    expect(screen.getByRole('button', { name: 'Pedidos' })).toHaveAttribute('aria-current', 'page')
 
     fireEvent.click(producao)
     expect(aoNavegar).toHaveBeenCalledWith('producao')
@@ -52,6 +56,44 @@ describe('Sidebar', () => {
 
     expect(screen.getByRole('button', { name: 'Pedidos' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('button', { name: 'Histórico' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('a seta recolhe e expande as opções de Pedidos', () => {
+    render(<Sidebar telaAtual="agenda" aoNavegar={vi.fn()} />)
+    const seta = screen.getByRole('button', { name: 'Recolher opções de Pedidos' })
+    expect(seta).toHaveAttribute('aria-expanded', 'true')
+
+    fireEvent.click(seta)
+
+    expect(screen.queryByRole('button', { name: 'Histórico' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Expandir opções de Pedidos' })).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(screen.getByRole('button', { name: 'Expandir opções de Pedidos' }))
+    expect(screen.getByRole('button', { name: 'Histórico' })).toBeInTheDocument()
+  })
+
+  it('com o menu recolhido mostra só o ícone de Pedidos, sem as opções', () => {
+    render(<Sidebar telaAtual="agenda" aoNavegar={vi.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Recolher menu' }))
+
+    expect(screen.getByRole('button', { name: 'Pedidos' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Registrar Pedido' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Histórico' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /opções de Pedidos/ })).not.toBeInTheDocument()
+  })
+
+  it('com o menu recolhido o ícone de Pedidos abre as opções e fecha ao navegar', () => {
+    const aoNavegar = vi.fn()
+    render(<Sidebar telaAtual="agenda" aoNavegar={aoNavegar} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Recolher menu' }))
+    const pedidos = screen.getByRole('button', { name: 'Pedidos' })
+
+    fireEvent.click(pedidos)
+
+    expect(aoNavegar).not.toHaveBeenCalled()
+    expect(pedidos).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Histórico' }))
+    expect(aoNavegar).toHaveBeenCalledWith('historico-pedidos')
+    expect(screen.queryByRole('button', { name: 'Histórico' })).not.toBeInTheDocument()
   })
 
   describe('menu recolhível', () => {

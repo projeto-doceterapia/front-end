@@ -22,6 +22,7 @@ function App() {
   const [rascunho, setRascunho] = useState(RASCUNHO_VAZIO)
   const [rascunhoRecuperado, setRascunhoRecuperado] = useState(null)
   const [retornoPedido, setRetornoPedido] = useState(null)
+  const [pedidoRegistrado, setPedidoRegistrado] = useState(null)
 
   // The order draft lives only in memory, so logging out discards it.
   if (!usuario && (tela !== 'agenda' || rascunho !== RASCUNHO_VAZIO || retornoPedido)) {
@@ -39,14 +40,17 @@ function App() {
     return <Login />
   }
 
-  function abrirPedido(origem) {
+  function abrirPedido(origem, dataEntrega) {
     if (tela !== 'pedido') setRascunhoRecuperado(rascunhoVazio(rascunho) ? null : rascunho)
+    // A day picked in the agenda becomes the delivery date of the order being drafted.
+    if (dataEntrega) setRascunho((atual) => ({ ...atual, dados: { ...atual.dados, dataEntrega } }))
     setOrigemPedido(origem)
     setTela('pedido')
   }
 
   function navegar(id) {
     setRetornoPedido(null)
+    setPedidoRegistrado(null)
     if (id === 'pedidos' || id === 'registrar-pedido') {
       abrirPedido('agenda')
       return
@@ -71,14 +75,16 @@ function App() {
     setRascunhoRecuperado(null)
   }
 
-  function concluirPedido() {
+  // A saved order opens in the history with its detail, so payment and phase can follow right away.
+  function concluirPedido(idPedido) {
     descartarRascunho()
-    setTela(origemPedido)
+    setPedidoRegistrado(idPedido ?? null)
+    setTela('historico-pedidos')
   }
 
   function renderizarTela() {
     if (tela === 'agenda') {
-      return <Agenda onNewOrder={() => abrirPedido('agenda')} />
+      return <Agenda onNewOrder={(dataEntrega) => abrirPedido('agenda', dataEntrega)} />
     }
 
     if (tela === 'pedido') {
@@ -97,7 +103,7 @@ function App() {
     }
 
     if (tela === 'producao') return <Producao onNewOrder={() => abrirPedido('producao')} />
-    if (tela === 'historico-pedidos') return <HistoricoPedidos onNewOrder={() => abrirPedido('historico-pedidos')} />
+    if (tela === 'historico-pedidos') return <HistoricoPedidos key={pedidoRegistrado ?? 'historico'} pedidoInicial={pedidoRegistrado} onNewOrder={() => abrirPedido('historico-pedidos')} />
 
     if (tela === 'visao-geral') {
       return <VisaoGeral />
@@ -111,7 +117,7 @@ function App() {
     }
     if (tela === 'estoque') return <Estoque />
 
-    return <Agenda onNewOrder={() => abrirPedido('agenda')} />
+    return <Agenda onNewOrder={(dataEntrega) => abrirPedido('agenda', dataEntrega)} />
   }
 
   return (

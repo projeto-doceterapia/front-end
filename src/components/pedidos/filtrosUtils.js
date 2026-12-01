@@ -14,14 +14,16 @@ export function somarDias(dataIso, dias) {
   return formatarData(new Date(data.getFullYear(), data.getMonth(), data.getDate() + dias))
 }
 
+// Delivered orders load too, so today's deliveries can show how many are already done.
 export function filtroAberturaProducao(hoje = new Date()) {
   const base = dataISO(hoje)
-  return { de: somarDias(base, -30), ate: somarDias(base, 7), status: STATUS_PRODUCAO }
+  return { de: somarDias(base, -30), ate: somarDias(base, 7), status: [...STATUS_PRODUCAO, 'ENTREGUE'] }
 }
 
+// Orders are listed by delivery date, so the default range looks ahead to show orders scheduled for the coming weeks.
 export function filtroAberturaHistorico(hoje = new Date()) {
-  const ate = dataISO(hoje)
-  return { de: somarDias(ate, -90), ate, status: [] }
+  const base = dataISO(hoje)
+  return { de: somarDias(base, -90), ate: somarDias(base, 60), status: [] }
 }
 
 export function filtroDoMes(mes, status) {

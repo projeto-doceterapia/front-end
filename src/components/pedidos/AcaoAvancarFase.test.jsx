@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, within, render, screen, waitFor } from '@testing-library/react'
 import ToastProvider from '../feedback/ToastProvider'
 import AcaoAvancarFase from './AcaoAvancarFase'
 import api from '../../services/api'
@@ -20,15 +20,24 @@ describe('AcaoAvancarFase', () => {
   afterEach(() => vi.clearAllMocks())
 
   it('avança direto sem confirmação', async () => {
-    api.patch.mockResolvedValue({ data: { idPedido: 42, statusPedido: 'AGUARDANDO_ENTREGA' } })
-    const onPedidoAtualizado = renderizar('EM_PRODUCAO')
+    api.patch.mockResolvedValue({ data: { idPedido: 42, statusPedido: 'AGUARDANDO_SINAL' } })
+    const onPedidoAtualizado = renderizar('ORCAMENTO')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Marcar como pronto' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar pedido' }))
 
-    await waitFor(() => expect(onPedidoAtualizado).toHaveBeenCalledWith({ idPedido: 42, statusPedido: 'AGUARDANDO_ENTREGA' }))
-    expect(api.patch).toHaveBeenCalledWith('/pedidos/42/status', null, { params: { statusPedido: 'AGUARDANDO_ENTREGA' } })
+    await waitFor(() => expect(onPedidoAtualizado).toHaveBeenCalledWith({ idPedido: 42, statusPedido: 'AGUARDANDO_SINAL' }))
+    expect(api.patch).toHaveBeenCalledWith('/pedidos/42/status', null, { params: { statusPedido: 'AGUARDANDO_SINAL' } })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(await screen.findByText('Pedido #0042 agora está em Aguardando entrega.')).toBeInTheDocument()
+    expect(await screen.findByText('Pedido #0042 agora está em Aguardando sinal.')).toBeInTheDocument()
+  })
+
+  it('pede confirmação ao marcar como pronto', async () => {
+    api.patch.mockResolvedValue({ data: { idPedido: 42, statusPedido: 'AGUARDANDO_ENTREGA' } })
+    renderizar('EM_PRODUCAO')
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar como pronto' }))
+    expect(api.patch).not.toHaveBeenCalled()
+    const dialogo = screen.getByRole('dialog', { name: 'Marcar como pronto?' })
+    expect(within(dialogo).getByRole('button', { name: 'Marcar como pronto' })).toHaveClass('confirm-padrao')
   })
 
   it('pede confirmação ao iniciar produção e ao entregar', async () => {
@@ -90,15 +99,15 @@ describe('AcaoAvancarFase', () => {
   it('não envia duas vezes', async () => {
     let responder
     api.patch.mockReturnValue(new Promise((resolve) => { responder = resolve }))
-    renderizar('EM_PRODUCAO')
-    const botao = screen.getByRole('button', { name: 'Marcar como pronto' })
+    renderizar('ORCAMENTO')
+    const botao = screen.getByRole('button', { name: 'Confirmar pedido' })
 
     fireEvent.click(botao)
     fireEvent.click(botao)
 
     expect(botao).toBeDisabled()
     expect(api.patch).toHaveBeenCalledTimes(1)
-    responder({ data: { idPedido: 42, statusPedido: 'AGUARDANDO_ENTREGA' } })
+    responder({ data: { idPedido: 42, statusPedido: 'AGUARDANDO_SINAL' } })
     await waitFor(() => expect(botao).not.toBeDisabled())
   })
 })

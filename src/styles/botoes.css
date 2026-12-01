@@ -1,0 +1,25 @@
+/* Hover fills the button from left to right; the fill is a background gradient so text stays on top. */
+.botao-preenche {
+  background-image: linear-gradient(var(--primary), var(--primary));
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 0% 100%;
+  transition: background-size 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.botao-preenche:not(:disabled):hover,
+.botao-preenche:not(:disabled):focus-visible {
+  background-size: 100% 100%;
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.botao-preenche.primary-button {
+  background-image: linear-gradient(var(--primary-hover), var(--primary-hover));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botao-preenche {
+    transition: none;
+  }
+}

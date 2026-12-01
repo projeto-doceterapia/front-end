@@ -1,3 +1,5 @@
+import { BadgeCheck, ChefHat, PackageCheck, Truck } from 'lucide-react'
+
 // AGUARDANDO_SINAL is left out on purpose: the API only moves it forward when the signal payment is registered.
 export const PROXIMA_FASE = {
   ORCAMENTO: 'AGUARDANDO_SINAL',
@@ -13,10 +15,23 @@ export const ROTULO_ACAO_FASE = {
   AGUARDANDO_ENTREGA: 'Marcar como entregue',
 }
 
+// Icon of the phase the order moves to; icons match the Produção summary cards.
+export const ICONE_PROXIMA_FASE = {
+  AGUARDANDO_SINAL: BadgeCheck,
+  EM_PRODUCAO: ChefHat,
+  AGUARDANDO_ENTREGA: PackageCheck,
+  ENTREGUE: Truck,
+}
+
 export const CONFIRMACAO_FASE = {
   ESPERANDO_FAZER: {
     titulo: 'Iniciar produção?',
     mensagem: 'Os insumos serão baixados do estoque e a baixa não é desfeita se o pedido for cancelado.',
+    perigoso: false,
+  },
+  EM_PRODUCAO: {
+    titulo: 'Marcar como pronto?',
+    mensagem: 'O pedido sai da produção e fica aguardando a entrega ou a retirada.',
     perigoso: false,
   },
   AGUARDANDO_ENTREGA: {

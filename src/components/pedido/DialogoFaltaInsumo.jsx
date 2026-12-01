@@ -4,7 +4,7 @@ import { quantidade } from '../formatos'
 import { quantidadeFaltante } from './viabilidadeUtils'
 
 const AVISO_DONA = 'Se confirmar, o pedido fica marcado como confirmado com falta de insumo.'
-const AVISO_FUNCIONARIA = 'Só a dona pode confirmar um pedido com falta de insumo. Reponha o estoque ou ajuste os itens.'
+const AVISO_FUNCIONARIA = 'Só o perfil Gestão pode confirmar um pedido com falta de insumo. Reponha o estoque ou ajuste os itens.'
 
 export default function DialogoFaltaInsumo({ aberto, mensagem, faltas, ehDona, ocupado = false, onConfirmarMesmoAssim, onFechar }) {
   const conteudo = (

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Filtros from '../visao-geral/Filtros'
 import { ultimosDias } from '../visao-geral/periodoUtils'
 import { buscarMovimentacoes } from '../../services/movimentacoes'
-import { sentidoMovimento } from './estoqueUtils'
+import { paginar, sentidoMovimento } from './estoqueUtils'
 import { quantidade } from '../formatos'
 
 const TIPOS = {
@@ -17,6 +17,7 @@ export default function MovimentacoesEstoque({ insumos }) {
   const [insumoId, setInsumoId] = useState('')
   const [tentativa, setTentativa] = useState(0)
   const [estado, setEstado] = useState({ carregando: true, erro: false, movimentos: [] })
+  const [pagina, setPagina] = useState(1)
 
   useEffect(() => {
     let ativo = true
@@ -28,10 +29,12 @@ export default function MovimentacoesEstoque({ insumos }) {
 
   function recarregar(alteracao) {
     setEstado((atual) => ({ ...atual, carregando: true, erro: false }))
+    setPagina(1)
     alteracao()
   }
 
   const { carregando, erro, movimentos } = estado
+  const paginaAtual = paginar(movimentos, pagina)
   const nomes = new Map(insumos.map((insumo) => [insumo.idInsumo, insumo]))
 
   return (
@@ -50,7 +53,7 @@ export default function MovimentacoesEstoque({ insumos }) {
       {!carregando && !erro && movimentos.length > 0 && (
         <div className="stock-table-scroll"><table className="stock-table">
           <thead><tr><th>Data</th><th>Insumo</th><th>Tipo</th><th>Quantidade</th></tr></thead>
-          <tbody>{movimentos.map((movimento) => {
+          <tbody>{paginaAtual.itens.map((movimento) => {
             const insumo = nomes.get(movimento.insumoId)
             const sentido = sentidoMovimento(movimento.quantidade)
             return <tr key={movimento.idMovimentacao} className={`movimento-${sentido.rotulo === 'Saída' ? 'saida' : 'entrada'}`}>
@@ -61,6 +64,13 @@ export default function MovimentacoesEstoque({ insumos }) {
             </tr>
           })}</tbody>
         </table></div>
+      )}
+      {!carregando && !erro && paginaAtual.totalPaginas > 1 && (
+        <nav className="stock-paginacao" aria-label="Páginas de movimentações">
+          <button type="button" className="stock-secondary" disabled={paginaAtual.pagina === 1} onClick={() => setPagina(paginaAtual.pagina - 1)}>Anterior</button>
+          <span aria-live="polite">Página {paginaAtual.pagina} de {paginaAtual.totalPaginas} · {movimentos.length} movimentações</span>
+          <button type="button" className="stock-secondary" disabled={paginaAtual.pagina === paginaAtual.totalPaginas} onClick={() => setPagina(paginaAtual.pagina + 1)}>Próxima</button>
+        </nav>
       )}
       {carregando && <p className="stock-empty" role="status">Carregando movimentações...</p>}
       {erro && <div className="stock-empty" role="alert"><p>Não foi possível carregar as movimentações.</p><button type="button" className="stock-secondary" onClick={() => recarregar(() => setTentativa((valor) => valor + 1))}>Tentar novamente</button></div>}
