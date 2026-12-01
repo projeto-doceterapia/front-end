@@ -64,7 +64,7 @@ export default function VisaoGeral() {
       <header className="dashboard-heading">
         <div className="titulo-linha"><h1>Visão Geral</h1><p>Acompanhe o desempenho e tome decisões com clareza</p></div>
         {ehDona && (
-          <button type="button" className="outline-button" ref={botaoRelatorio} onClick={abrirRelatorio}>
+          <button type="button" className="outline-button botao-preenche" ref={botaoRelatorio} onClick={abrirRelatorio}>
             <FileText size={16} aria-hidden="true" /> Gerar relatório
           </button>
         )}
