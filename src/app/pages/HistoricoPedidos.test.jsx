@@ -47,11 +47,11 @@ describe('HistoricoPedidos', () => {
     expect(screen.queryByRole('link', { name: /WhatsApp/ })).not.toBeInTheDocument()
   })
 
-  it('abre com os últimos 90 dias', async () => {
+  it('abre dos últimos 90 dias até os próximos 60', async () => {
     responder()
     renderizar()
     await screen.findByRole('button', { name: 'Ver pedido #0041' })
-    expect(api.get).toHaveBeenCalledWith('/pedidos', expect.objectContaining({ params: { de: '2026-08-18', ate: '2026-11-16' } }))
+    expect(api.get).toHaveBeenCalledWith('/pedidos', expect.objectContaining({ params: { de: '2026-08-18', ate: '2027-01-15' } }))
     expect(api.get).toHaveBeenCalledWith('/pagamentos', expect.objectContaining({ params: { pedidoId: '41,42' } }))
   })
 
@@ -82,7 +82,7 @@ describe('HistoricoPedidos', () => {
   it('mostra estado vazio com o período', async () => {
     api.get.mockResolvedValue({ data: [] })
     renderizar()
-    expect(await screen.findByText('Nenhum pedido com entrega entre 18/08/2026 e 16/11/2026.')).toBeInTheDocument()
+    expect(await screen.findByText('Nenhum pedido com entrega entre 18/08/2026 e 15/01/2027.')).toBeInTheDocument()
   })
 
   it('estados de carga', async () => {
@@ -107,7 +107,6 @@ describe('HistoricoPedidos', () => {
     responder()
     renderizar()
     await screen.findByRole('button', { name: 'Ver pedido #0041' })
-    expect(within(screen.getByLabelText('Resumo dos pedidos')).getByText('Aguardando produção').closest('article')).toHaveTextContent('1')
     fireEvent.click(screen.getByRole('button', { name: /^Aguardando produção/ }))
     expect(screen.getByRole('button', { name: 'Ver pedido #0041' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Ver pedido #0042' })).not.toBeInTheDocument()
@@ -143,5 +142,44 @@ describe('HistoricoPedidos', () => {
     expect(screen.getByRole('columnheader', { name: 'Valor' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Pagamento' })).toBeInTheDocument()
     expect(linha).toHaveTextContent('R$')
+  })
+
+  it('indicadores seguem a ordem pedida e filtram a tabela', async () => {
+    responder()
+    renderizar()
+    await screen.findByRole('button', { name: 'Ver pedido #0041' })
+    const resumo = screen.getByLabelText('Resumo dos pedidos')
+    expect(within(resumo).getAllByRole('button').map((botao) => botao.textContent)).toEqual([
+      'Total de pedidos2',
+      'Pedidos entregues1',
+      'Pedidos cancelados0',
+      'Orçamentos0',
+    ])
+    const entregues = within(resumo).getByRole('button', { name: /Pedidos entregues/ })
+    fireEvent.click(entregues)
+    expect(entregues).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByRole('button', { name: 'Ver pedido #0041' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ver pedido #0042' })).toBeInTheDocument()
+    fireEvent.click(entregues)
+    expect(screen.getByRole('button', { name: 'Ver pedido #0041' })).toBeInTheDocument()
+  })
+
+  it('sem a linha de período e com o breadcrumb de pedidos', async () => {
+    responder()
+    renderizar()
+    await screen.findByRole('button', { name: 'Ver pedido #0041' })
+    expect(screen.queryByText('Período:')).not.toBeInTheDocument()
+    expect(document.querySelector('.breadcrumb')).toHaveTextContent('Pedidos › Histórico')
+  })
+
+  it('abre o detalhe do pedido recém-registrado, mesmo fora do período', async () => {
+    api.get.mockImplementation((url) => {
+      if (url === '/pedidos') return Promise.resolve({ data: PEDIDOS })
+      if (url === '/pedidos/77') return Promise.resolve({ data: { ...PEDIDOS[0], idPedido: 77, statusPedido: 'ORCAMENTO', dataEntrega: '2027-06-01' } })
+      return Promise.resolve({ data: [] })
+    })
+    useSessao.mockReturnValue({ ehDona: true })
+    render(<ToastProvider><HistoricoPedidos pedidoInicial={77} onNewOrder={vi.fn()} /></ToastProvider>)
+    expect(await screen.findByRole('dialog', { name: 'Pedido #0077' })).toBeInTheDocument()
   })
 })

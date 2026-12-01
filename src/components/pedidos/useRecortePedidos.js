@@ -44,10 +44,19 @@ export default function useRecortePedidos(criarFiltroAbertura) {
     return buscar(novoFiltro)
   }, [buscar])
 
+  // Adds orders fetched outside the current range (e.g. one just registered) without reloading the list.
+  const incluir = useCallback((extra) => {
+    const ids = new Set(extra.pedidos.map((pedido) => Number(pedido.idPedido)))
+    const fora = (id) => !ids.has(Number(id))
+    setPedidos((atuais) => [...atuais.filter((pedido) => fora(pedido.idPedido)), ...extra.pedidos])
+    setItens((atuais) => [...atuais.filter((item) => fora(item.fkPedido)), ...extra.itens])
+    setPagamentos((atuais) => [...atuais.filter((pagamento) => fora(pagamento.pedidoId ?? pagamento.fkPedido)), ...extra.pagamentos])
+  }, [])
+
   useEffect(() => {
     buscar(abertura)
     return () => requisicao.current?.abort()
   }, [buscar, abertura])
 
-  return { filtro, pedidos, setPedidos, itens, pagamentos, carregando, erro, carregar }
+  return { filtro, pedidos, setPedidos, itens, pagamentos, carregando, erro, carregar, incluir }
 }
