@@ -223,7 +223,6 @@
 .production-order-meta span { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; }
 .production-note { flex-basis: 100%; max-width: 100%; padding: 6px 10px; border: 1px solid #e8c36a; border-radius: 8px; background: var(--background); color: #6b4300; font-size: 0.875rem; }
 .production-order-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2) 12px; color: var(--muted-foreground); }
-.payment-hint { max-width: 96px; font-size: 0.875rem; text-align: right; }
 .production-order-actions > button,
 .history-edit,
 .orders-pagination button {
@@ -341,7 +340,6 @@
   .orders-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .production-order { grid-template-columns: 50px minmax(0, 1fr); padding-inline: 14px; }
   .production-order-actions { grid-column: 2; justify-content: flex-start; }
-  .payment-hint { display: none; }
   .topbar-user { gap: 0; }
   .topbar-user span,
   .topbar-logout span { display: none; }
@@ -432,9 +430,7 @@
 .pedido-form select,
 .pedido-form textarea { padding: var(--space-2) 10px; border: 1px solid var(--field-border); border-radius: var(--radius); background: var(--input-background); color: var(--foreground); font: inherit; font-weight: 400; }
 .pedido-campo-erro { color: var(--destructive); font-weight: 400; }
-.production-order-actions .order-action,
-.production-order-actions .order-view { width: auto; height: auto; min-height: 44px; flex: 0 0 auto; padding: 0 14px; font-size: 0.875rem; white-space: nowrap; }
-.production-order-actions .order-view { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--accent); color: var(--accent); font-weight: 600; }
+.production-order-actions .order-action { width: auto; height: auto; min-height: 44px; flex: 0 0 auto; padding: 0 14px; font-size: 0.875rem; white-space: nowrap; }
 .chip-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: currentColor; }
 .chip-dot.status-orcamento { background: var(--muted-foreground); }
 .chip-dot.status-aguardando_sinal { background: #9b5300; }
@@ -512,3 +508,13 @@
   font-weight: 500;
   color: var(--muted-foreground);
 }
+
+/* The card opens the order detail; the order code is the keyboard entry for the same action. */
+.production-order { cursor: pointer; transition: border-color 160ms ease, box-shadow 160ms ease; }
+.production-order:hover { border-color: var(--primary); box-shadow: 0 2px 10px color-mix(in srgb, var(--primary) 14%, transparent); }
+.order-open { padding: 0; border: 0; background: none; color: inherit; font-family: inherit; cursor: pointer; }
+.order-open:hover { color: var(--primary); text-decoration: underline; }
+.order-open:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 4px; }
+.production-order-meta .production-contato { gap: 6px; }
+.production-contato .order-whatsapp { width: 32px; height: 32px; flex-basis: 32px; margin-block: -8px; }
+@media (prefers-reduced-motion: reduce) { .production-order { transition: none; } }
