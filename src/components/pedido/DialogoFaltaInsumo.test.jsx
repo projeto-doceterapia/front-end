@@ -47,7 +47,7 @@ describe('DialogoFaltaInsumo', () => {
     const onFechar = vi.fn()
     renderizar(false, { onFechar })
     expect(screen.queryByRole('button', { name: 'Confirmar mesmo assim' })).not.toBeInTheDocument()
-    expect(screen.getByRole('dialog')).toHaveTextContent('Só a dona pode confirmar um pedido com falta de insumo.')
+    expect(screen.getByRole('dialog')).toHaveTextContent('Só o perfil Gestão pode confirmar um pedido com falta de insumo.')
     const fechar = screen.getByRole('button', { name: 'Fechar' })
     expect(fechar).toHaveFocus()
     fireEvent.keyDown(fechar, { key: 'Escape' })
