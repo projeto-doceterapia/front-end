@@ -10,7 +10,6 @@ export default function ConfirmDialog({
   textoConfirmar = 'Confirmar',
   textoCancelar = 'Cancelar',
   perigoso = false,
-  classeConfirmar,
   ocupado = false,
   onConfirm,
   onCancel,
@@ -101,7 +100,7 @@ export default function ConfirmDialog({
             <button
               ref={botaoConfirmar}
               type="button"
-              className={`confirm-botao ${classeConfirmar ?? (perigoso ? 'confirm-perigo' : 'confirm-padrao')}`}
+              className={`confirm-botao ${perigoso ? 'confirm-perigo' : 'confirm-padrao'}`}
               disabled={ocupado}
               onClick={onConfirm}
             >

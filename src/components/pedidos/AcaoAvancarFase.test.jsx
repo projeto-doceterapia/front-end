@@ -37,7 +37,7 @@ describe('AcaoAvancarFase', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Marcar como pronto' }))
     expect(api.patch).not.toHaveBeenCalled()
     const dialogo = screen.getByRole('dialog', { name: 'Marcar como pronto?' })
-    expect(within(dialogo).getByRole('button', { name: 'Marcar como pronto' })).toHaveClass('confirm-fase-aguardando_entrega')
+    expect(within(dialogo).getByRole('button', { name: 'Marcar como pronto' })).toHaveClass('confirm-padrao')
   })
 
   it('pede confirmação ao iniciar produção e ao entregar', async () => {

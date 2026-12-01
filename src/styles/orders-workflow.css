@@ -221,7 +221,7 @@
 
 .production-order-meta { display: flex; flex-wrap: wrap; gap: var(--space-2) 14px; color: var(--muted-foreground); font-size: 0.875rem; }
 .production-order-meta span { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; }
-.production-note { flex-basis: 100%; max-width: 100%; padding: 6px 10px; border: 1px solid #e8c36a; border-radius: 8px; background: var(--background); color: #6b4300; font-size: 0.875rem; }
+.production-order-meta .production-note { display: block; flex-basis: auto; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 6px 10px; border: 1px solid #e8c36a; border-radius: 8px; background: var(--background); color: #6b4300; font-size: 0.875rem; }
 .production-order-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2) 12px; color: var(--muted-foreground); }
 .production-order-actions > button,
 .history-edit,
@@ -518,3 +518,34 @@
 .production-order-meta .production-contato { gap: 6px; }
 .production-contato .order-whatsapp { width: 32px; height: 32px; flex-basis: 32px; margin-block: -8px; }
 @media (prefers-reduced-motion: reduce) { .production-order { transition: none; } }
+
+/* Advance button on the card: neutral surface, next-phase color on border and icon, fixed width so cards line up. */
+.production-order-actions .order-advance {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  width: 9.5rem;
+  white-space: nowrap;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid var(--cor-fase);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--cor-fase);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.production-order-actions .order-advance:hover:not(:disabled) { background: color-mix(in srgb, var(--cor-fase) 12%, var(--card)); color: var(--cor-fase); }
+.production-order-actions .order-advance:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.production-order-actions .order-advance:disabled { cursor: not-allowed; opacity: 0.6; }
+.order-advance.fase-aguardando_sinal { --cor-fase: #9b5300; }
+.order-advance.fase-em_producao { --cor-fase: #1f63c6; }
+.order-advance.fase-aguardando_entrega { --cor-fase: #9e18dc; }
+.order-advance.fase-entregue { --cor-fase: #06754c; }
+@media (prefers-reduced-motion: reduce) { .production-order-actions .order-advance { transition: none; } }
+.order-action-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }

@@ -42,11 +42,11 @@ export default function PedidoProducaoCard({ pedido, clientes, itens, produtos, 
           <span><UserRound size={13} />{nomeCliente(pedido, clientes)}</span>
           {telefone && <span className="production-contato">{telefone}<BotaoWhatsAppPedido nomeCliente={nomeCliente(pedido, clientes)} telefoneCliente={telefone} /></span>}
           <span><CalendarDays size={13} />{formatarData(dataEntrega)}</span>
-          {pedido.anotacao && <span className="production-note"><MessageSquare size={13} />{pedido.anotacao}</span>}
+          {pedido.anotacao && <span className="production-note" title={pedido.anotacao}><MessageSquare size={13} /> {pedido.anotacao}</span>}
         </div>
       </div>
       <div className="production-order-actions">
-        <AcaoAvancarFase pedido={pedido} onPedidoAtualizado={onPedidoAtualizado} />
+        <AcaoAvancarFase pedido={pedido} onPedidoAtualizado={onPedidoAtualizado} compacto />
       </div>
     </article>
   )
