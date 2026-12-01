@@ -147,6 +147,13 @@ button {
   background: var(--card);
 }
 
+.agenda-stats-grupo,
+.agenda-stats-grupo strong {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .agenda-stats-grupo > small {
   color: var(--muted-foreground);
   font-size: 0.75rem;
