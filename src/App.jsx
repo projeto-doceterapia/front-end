@@ -40,8 +40,10 @@ function App() {
     return <Login />
   }
 
-  function abrirPedido(origem) {
+  function abrirPedido(origem, dataEntrega) {
     if (tela !== 'pedido') setRascunhoRecuperado(rascunhoVazio(rascunho) ? null : rascunho)
+    // A day picked in the agenda becomes the delivery date of the order being drafted.
+    if (dataEntrega) setRascunho((atual) => ({ ...atual, dados: { ...atual.dados, dataEntrega } }))
     setOrigemPedido(origem)
     setTela('pedido')
   }
@@ -82,7 +84,7 @@ function App() {
 
   function renderizarTela() {
     if (tela === 'agenda') {
-      return <Agenda onNewOrder={() => abrirPedido('agenda')} />
+      return <Agenda onNewOrder={(dataEntrega) => abrirPedido('agenda', dataEntrega)} />
     }
 
     if (tela === 'pedido') {
@@ -115,7 +117,7 @@ function App() {
     }
     if (tela === 'estoque') return <Estoque />
 
-    return <Agenda onNewOrder={() => abrirPedido('agenda')} />
+    return <Agenda onNewOrder={(dataEntrega) => abrirPedido('agenda', dataEntrega)} />
   }
 
   return (

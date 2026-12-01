@@ -2,16 +2,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { Pencil, Plus, Search, Settings2 } from 'lucide-react'
 import Modal from '../../components/Modal'
 import ProdutoCard from '../../components/produtos/ProdutoCard'
+import ProdutoForm from '../../components/produtos/ProdutoForm'
+import NovoProdutoCard from '../../components/produtos/NovoProdutoCard'
 import CategoriaProdutoForm from '../../components/produtos/CategoriaProdutoForm'
 import ConfiguracaoPrecificacao from '../../components/produtos/ConfiguracaoPrecificacao'
 import useSessao from '../../components/sessao/useSessao'
 import useToast from '../../components/feedback/useToast'
-import { numeroDecimal } from '../../components/estoque/estoqueUtils'
-import {
-  margemParaEnvio,
-  mensagemErroProduto,
-  precoAbaixoDoSugerido,
-} from '../../components/produtos/precificacaoUtils'
+import { mensagemErroProduto, precoAbaixoDoSugerido } from '../../components/produtos/precificacaoUtils'
+import { formularioDe, payloadDoProduto, validarProduto } from '../../components/produtos/produtoFormUtils'
 import {
   listarCategorias,
   listarProdutos,
@@ -19,31 +17,7 @@ import {
 } from '../../services/produtos'
 import '../../styles/produtos.css'
 
-const produtoInicial = {
-  nome: '',
-  fkCategoriaProduto: '',
-  precoAtual: '',
-  margemLucro: '',
-  unidadeProducao: 'UNIDADE',
-  status: 'ATIVO',
-  quantidadeProduzida: 0,
-  descricao: '',
-}
-
 const ERRO_CARGA = 'Não foi possível carregar os produtos. Verifique a conexão com o servidor.'
-
-function formularioDe(produto) {
-  return {
-    nome: produto.nome,
-    fkCategoriaProduto: produto.categoriaId,
-    precoAtual: produto.precoAtual ?? '',
-    margemLucro: produto.margemLucro == null ? '' : String(produto.margemLucro).replace('.', ','),
-    unidadeProducao: produto.unidadeProducao || 'UNIDADE',
-    status: produto.status || 'ATIVO',
-    quantidadeProduzida: produto.quantidadeProduzida ?? 0,
-    descricao: produto.descricao || '',
-  }
-}
 
 export default function Produtos() {
   const { ehDona } = useSessao()
@@ -53,11 +27,12 @@ export default function Produtos() {
   const [carregando, setCarregando] = useState(true)
   const [busca, setBusca] = useState('')
   const [categoriaAtiva, setCategoriaAtiva] = useState('todas')
-  const [modal, setModal] = useState(false)
   const [edicao, setEdicao] = useState(null)
-  const [form, setForm] = useState(produtoInicial)
+  const [criando, setCriando] = useState(false)
+  const [idEmCriacao, setIdEmCriacao] = useState(null)
+  const [form, setForm] = useState(null)
   const [erro, setErro] = useState('')
-  const [erroMargem, setErroMargem] = useState('')
+  const [errosForm, setErrosForm] = useState({})
   const [salvando, setSalvando] = useState(false)
   const [precificacaoAberta, setPrecificacaoAberta] = useState(false)
   const [soAbaixoDoSugerido, setSoAbaixoDoSugerido] = useState(false)
@@ -91,48 +66,35 @@ export default function Produtos() {
         return (
           texto.includes(busca.toLowerCase()) &&
           (categoriaAtiva === 'todas' || String(produto.categoriaId) === categoriaAtiva) &&
-          (!filtrarAbaixoDoSugerido || precoAbaixoDoSugerido(produto))
+          (!filtrarAbaixoDoSugerido || precoAbaixoDoSugerido(produto)) &&
+          // The product being created shows only in its own card until it is finished.
+          produto.idProduto !== idEmCriacao
         )
       }),
-    [produtos, busca, categoriaAtiva, filtrarAbaixoDoSugerido]
+    [produtos, busca, categoriaAtiva, filtrarAbaixoDoSugerido, idEmCriacao]
   )
 
-  function abrir(produto = null) {
+  function editar(produto) {
     setEdicao(produto)
-    setForm(produto ? formularioDe(produto) : produtoInicial)
-    setErroMargem('')
-    setModal(true)
+    setForm(formularioDe(produto))
+    setErrosForm({})
   }
 
   function fechar() {
-    setModal(false)
+    setEdicao(null)
   }
 
   async function salvar(event) {
     event.preventDefault()
     if (salvando) return
 
-    const margemLucro = margemParaEnvio(form.margemLucro)
-    if (margemLucro !== null && (!Number.isFinite(margemLucro) || margemLucro < 0)) {
-      setErroMargem('Informe uma margem maior ou igual a zero.')
-      return
-    }
-    setErroMargem('')
-
-    const payload = {
-      nome: form.nome,
-      fkCategoriaProduto: Number(form.fkCategoriaProduto),
-      precoAtual: numeroDecimal(form.precoAtual),
-      margemLucro,
-      unidadeProducao: form.unidadeProducao,
-      status: form.status,
-      quantidadeProduzida: Number(form.quantidadeProduzida),
-      descricao: form.descricao,
-    }
+    const erros = validarProduto(form)
+    setErrosForm(erros)
+    if (Object.keys(erros).length) return
 
     setSalvando(true)
     try {
-      await salvarProduto(edicao?.idProduto, payload)
+      await salvarProduto(edicao.idProduto, payloadDoProduto(form))
       toast.sucesso('Produto salvo.')
       fechar()
       await carregar()
@@ -149,7 +111,7 @@ export default function Produtos() {
         titulo="Produtos"
         subtitulo="Gerencie o catálogo de produtos da confeitaria"
         acao={ehDona ? 'Novo Produto' : undefined}
-        aoClicar={() => abrir()}
+        aoClicar={() => setCriando(true)}
       >
         {ehDona && (
           <button type="button" className="outline-button" onClick={() => setPrecificacaoAberta(true)}>
@@ -216,11 +178,26 @@ export default function Produtos() {
           <p className="catalog-error" role="alert">{erro}</p>
         )}
         <div className="catalog-list">
+          {criando && (
+            <NovoProdutoCard
+              categorias={categorias}
+              produtos={produtos}
+              aoCriado={(produto) => {
+                setIdEmCriacao(produto?.idProduto ?? null)
+                carregar()
+              }}
+              aoRecarregar={carregar}
+              aoFechar={() => {
+                setCriando(false)
+                setIdEmCriacao(null)
+              }}
+            />
+          )}
           {visiveis.map((produto) => (
             <ProdutoCard
               key={produto.idProduto}
               produto={produto}
-              aoEditar={() => abrir(produto)}
+              aoEditar={() => editar(produto)}
               onFichaAlterada={carregar}
             />
           ))}
@@ -248,78 +225,13 @@ export default function Produtos() {
           }}
         />
       )}
-      {modal && (
-        <Modal
-          titulo={edicao ? 'Editar produto' : 'Novo produto'}
-          aoFechar={fechar}
-        >
-          <form className="catalog-form" onSubmit={salvar}>
-            <label>
-              Nome
-              <input
-                required
-                autoFocus
-                value={form.nome}
-                onChange={(e) => setForm({ ...form, nome: e.target.value })}
-              />
-            </label>
-            <label>
-              Categoria
-              <select
-                required
-                value={form.fkCategoriaProduto}
-                onChange={(e) => setForm({ ...form, fkCategoriaProduto: e.target.value })}
-              >
-                <option value="">Selecione</option>
-                {categorias.map((c) => (
-                  <option value={c.idCategoriaProduto} key={c.idCategoriaProduto}>
-                    {c.nome}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Preço atual
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                required
-                value={form.precoAtual}
-                onChange={(e) => setForm({ ...form, precoAtual: e.target.value })}
-              />
-            </label>
-            <div className="campo">
-              <label htmlFor="produto-margem-propria">Margem própria (%)</label>
-              <input
-                id="produto-margem-propria"
-                inputMode="decimal"
-                value={form.margemLucro}
-                aria-describedby={`ajuda-margem-propria${erroMargem ? ' erro-margem-propria' : ''}`}
-                aria-invalid={erroMargem ? 'true' : undefined}
-                onChange={(e) => setForm({ ...form, margemLucro: e.target.value })}
-              />
-              <small id="ajuda-margem-propria">
-                Opcional. Percentual somado ao custo. Ex.: custo R$ 10,00 com 40% → sugerido R$ 14,00.
-                Vazio usa a margem padrão.
-              </small>
-              {erroMargem && (
-                <small id="erro-margem-propria" className="campo-erro">{erroMargem}</small>
-              )}
-            </div>
-            <label>
-              Descrição
-              <textarea
-                value={form.descricao}
-                onChange={(e) => setForm({ ...form, descricao: e.target.value })}
-              />
-            </label>
-            <div className="catalog-modal-rodape">
-              <button className="primary-button" disabled={salvando}>
-                {salvando ? 'Salvando...' : 'Salvar produto'}
-              </button>
-            </div>
-          </form>
+      {edicao && (
+        <Modal titulo="Editar produto" aoFechar={fechar}>
+          <ProdutoForm form={form} aoAlterar={setForm} categorias={categorias} erros={errosForm} aoSalvar={salvar}>
+            <button className="primary-button" disabled={salvando}>
+              {salvando ? 'Salvando...' : 'Salvar produto'}
+            </button>
+          </ProdutoForm>
         </Modal>
       )}
     </main>

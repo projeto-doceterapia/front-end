@@ -190,8 +190,8 @@ describe('Produtos', () => {
       fireEvent.click(screen.getByRole('button', { name: /Novo Produto/ }))
       fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Brigadeiro' } })
       fireEvent.change(screen.getByLabelText('Categoria'), { target: { value: '1' } })
-      fireEvent.change(screen.getByLabelText('Preço atual'), { target: { value: '4.5' } })
-      fireEvent.click(screen.getByRole('button', { name: 'Salvar produto' }))
+      fireEvent.change(screen.getByLabelText('Preço atual'), { target: { value: '4,50' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Salvar e continuar' }))
 
       await waitFor(() => expect(api.chamadasDe('POST /produtos')).toHaveLength(1))
       const corpo = JSON.parse(api.chamadasDe('POST /produtos')[0].corpo)
@@ -205,6 +205,64 @@ describe('Produtos', () => {
         quantidadeProduzida: 0,
         descricao: '',
       })
+    })
+  })
+
+  describe('novo produto em linha', () => {
+    const CRIADO = { ...PRODUTO, idProduto: 2, nome: 'Brigadeiro Exemplo', custoEstimado: null, precoSugerido: null, precoAtual: 4.5 }
+
+    it('cria em dois passos no próprio card, sem janela', async () => {
+      let lista = [PRODUTO]
+      montarApi({
+        'GET /produtos': () => ({ status: 200, data: lista }),
+        'GET /produtos/2/insumos': { status: 200, data: [] },
+        'POST /produtos': () => {
+          lista = [...lista, CRIADO]
+          return { status: 201, data: CRIADO }
+        },
+      })
+      await abrir('DONA')
+
+      fireEvent.click(screen.getByRole('button', { name: /Novo Produto/ }))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      const card = screen.getByRole('article', { name: 'Novo produto' })
+      expect(card).toHaveTextContent('Passo 1 de 2')
+      fireEvent.change(within(card).getByLabelText('Nome'), { target: { value: 'Brigadeiro Exemplo' } })
+      fireEvent.change(within(card).getByLabelText('Categoria'), { target: { value: '1' } })
+      fireEvent.change(within(card).getByLabelText('Preço atual'), { target: { value: '4,50' } })
+      fireEvent.click(within(card).getByRole('button', { name: 'Salvar e continuar' }))
+
+      expect(await within(card).findByText('Passo 2 de 2: ficha técnica e precificação')).toBeInTheDocument()
+      expect(within(card).getByLabelText('Precificação estimada')).toBeInTheDocument()
+      expect(await within(card).findByRole('button', { name: 'Adicionar insumo' })).toBeInTheDocument()
+      expect(screen.getAllByText('Brigadeiro Exemplo')).toHaveLength(1)
+
+      fireEvent.click(within(card).getByRole('button', { name: 'Concluir' }))
+      expect(screen.queryByRole('article', { name: 'Novo produto' })).not.toBeInTheDocument()
+      expect(screen.getByText('Brigadeiro Exemplo')).toBeInTheDocument()
+    })
+
+    it('mostra os erros dos campos sem chamar a API', async () => {
+      const api = montarApi()
+      await abrir('DONA')
+
+      fireEvent.click(screen.getByRole('button', { name: /Novo Produto/ }))
+      fireEvent.change(screen.getByLabelText('Preço atual'), { target: { value: 'abc' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Salvar e continuar' }))
+
+      expect(await screen.findByText('Informe o nome do produto.')).toBeInTheDocument()
+      expect(screen.getByText('Escolha a categoria.')).toBeInTheDocument()
+      expect(screen.getByText('Informe o preço, por exemplo 4,50.')).toBeInTheDocument()
+      expect(api.chamadasDe('POST /produtos')).toHaveLength(0)
+    })
+
+    it('cancela sem salvar', async () => {
+      montarApi()
+      await abrir('DONA')
+
+      fireEvent.click(screen.getByRole('button', { name: /Novo Produto/ }))
+      fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+      expect(screen.queryByRole('article', { name: 'Novo produto' })).not.toBeInTheDocument()
     })
   })
 

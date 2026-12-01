@@ -1,15 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import CabecalhoAgenda from '../../components/agenda/CabecalhoAgenda'
 import Calendario from '../../components/agenda/Calendario'
 import ListaPedidos from '../../components/agenda/ListaPedidos'
 import ResumoAgenda from '../../components/agenda/ResumoAgenda'
 import ConfiguracaoFarol from '../../components/agenda/ConfiguracaoFarol'
+import { EXPEDIENTE_PADRAO, niveisDoMes } from '../../components/agenda/farolUtils'
 import useSessao from '../../components/sessao/useSessao'
 import api from '../../services/api'
 import PainelPedido from '../../components/pedidos/PainelPedido'
 import { substituirPedido } from '../../components/pedidos/pedidoUtils'
 import useRecortePedidos from '../../components/pedidos/useRecortePedidos'
-import { dataISO, filtroDoMes, formatarDataCompleta, STATUS_AGENDA } from '../../components/pedidos/filtrosUtils'
+import { dataISO, filtroDoMes, STATUS_AGENDA } from '../../components/pedidos/filtrosUtils'
 
 const mesAtual = () => {
   const hoje = new Date()
@@ -31,6 +32,7 @@ export default function Agenda({ onNewOrder }) {
   const [erroFarol, setErroFarol] = useState('')
   const [mesExibido, setMesExibido] = useState(mesAtual)
   const [dataSelecionada, setDataSelecionada] = useState(() => dataISO(new Date()))
+  const [expediente, setExpediente] = useState(EXPEDIENTE_PADRAO)
 
   useEffect(() => {
     api.get('/produtos')
@@ -43,6 +45,12 @@ export default function Agenda({ onNewOrder }) {
     api.get('/configuracao-farol')
       .then((resposta) => setFarol(resposta.data))
       .catch(() => setFarol(null))
+    // Work days come from the notification settings; without them the agenda assumes Monday to Saturday.
+    api.get('/configuracao-notificacao')
+      .then((resposta) => {
+        if (resposta.data?.diasExpediente?.length) setExpediente(resposta.data.diasExpediente)
+      })
+      .catch(() => setExpediente(EXPEDIENTE_PADRAO))
   }, [])
 
   function exibirMes(novoMes) {
@@ -104,6 +112,8 @@ export default function Agenda({ onNewOrder }) {
     }
   }
 
+  const niveis = useMemo(() => niveisDoMes({ mesExibido, pedidos, farol, expediente }), [mesExibido, pedidos, farol, expediente])
+
   const pedidoAberto = pedidos.find((pedido) => pedido.idPedido === idPedidoAberto)
 
   function atualizarNaLista(atualizado) {
@@ -112,16 +122,16 @@ export default function Agenda({ onNewOrder }) {
 
   return (
     <main className="agenda-page">
-      <CabecalhoAgenda aoCriarPedido={onNewOrder} />
-      <ResumoAgenda pedidos={pedidos} aoConfigurarFarol={abrirConfiguracaoFarol} />
+      <CabecalhoAgenda aoCriarPedido={() => onNewOrder()} />
+      <ResumoAgenda pedidos={pedidos} niveis={niveis} aoConfigurarFarol={abrirConfiguracaoFarol} />
       {erro && <p className="orders-error" role="alert">{erro}</p>}
       {carregando && <p className="orders-empty orders-loading" role="status">Carregando pedidos...</p>}
-      {!carregando && !erro && !pedidos.length && <p className="orders-empty">Nenhum pedido com entrega entre {formatarDataCompleta(recorte.filtro.de)} e {formatarDataCompleta(recorte.filtro.ate)}.</p>}
 
       <section className="agenda-layout" aria-busy={carregando}>
         <Calendario
           pedidos={pedidos}
           farol={farol}
+          niveis={niveis}
           mesExibido={mesExibido}
           dataSelecionada={dataSelecionada}
           aoMudarMes={mudarMes}
@@ -136,6 +146,7 @@ export default function Agenda({ onNewOrder }) {
           dataSelecionada={dataSelecionada}
           mostrarTotalDia={ehDona}
           onVerPedido={(pedido) => setIdPedidoAberto(pedido.idPedido)}
+          onNovoPedido={onNewOrder}
         />
       </section>
       {pedidoAberto && (
