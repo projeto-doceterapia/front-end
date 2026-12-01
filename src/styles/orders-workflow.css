@@ -224,7 +224,7 @@
 .production-note { flex-basis: 100%; max-width: 100%; padding: 6px 10px; border: 1px solid #e8c36a; border-radius: 8px; background: var(--background); color: #6b4300; font-size: 0.875rem; }
 .production-order-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2) 12px; color: var(--muted-foreground); }
 .payment-hint { max-width: 96px; font-size: 0.875rem; text-align: right; }
-.production-order-actions button,
+.production-order-actions > button,
 .history-edit,
 .orders-pagination button {
   display: grid;
@@ -237,7 +237,7 @@
   background: transparent;
   color: var(--muted-foreground);
 }
-.production-order-actions button:hover,
+.production-order-actions > button:hover,
 .history-edit:hover { background: var(--background); color: var(--primary-hover); }
 
 .orders-pagination {
@@ -382,7 +382,7 @@
   .production-deadline { width: 42px; height: 46px; border-radius: 11px; }
   .production-order-main h2 { font-size: 0.875rem; }
   .production-order-meta { gap: var(--space-1) var(--space-2); font-size: 0.875rem; }
-  .production-order-actions button { width: 28px; height: 28px; flex-basis: 28px; }
+  .production-order-actions > button { width: 28px; height: 28px; flex-basis: 28px; }
   .history-controls { padding: 12px; }
   .history-periods button,
   .history-stages button { min-height: 30px; padding-inline: var(--space-2); font-size: 0.875rem; }

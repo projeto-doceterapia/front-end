@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, within, render, screen, waitFor } from '@testing-library/react'
 import ToastProvider from '../feedback/ToastProvider'
 import AcaoAvancarFase from './AcaoAvancarFase'
 import api from '../../services/api'
@@ -36,7 +36,8 @@ describe('AcaoAvancarFase', () => {
     renderizar('EM_PRODUCAO')
     fireEvent.click(screen.getByRole('button', { name: 'Marcar como pronto' }))
     expect(api.patch).not.toHaveBeenCalled()
-    expect(screen.getByRole('dialog', { name: 'Marcar como pronto?' })).toBeInTheDocument()
+    const dialogo = screen.getByRole('dialog', { name: 'Marcar como pronto?' })
+    expect(within(dialogo).getByRole('button', { name: 'Marcar como pronto' })).toHaveClass('confirm-fase-aguardando_entrega')
   })
 
   it('pede confirmação ao iniciar produção e ao entregar', async () => {

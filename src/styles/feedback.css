@@ -169,12 +169,34 @@
   color: var(--accent-foreground);
 }
 
+.confirm-fase {
+  background: var(--cor-fase);
+  color: #fff;
+  font-weight: 600;
+  transition: background-color 160ms ease;
+}
+
+.confirm-fase:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cor-fase) 80%, #000);
+}
+
+/* Each confirm button takes the color of the phase the order moves to, matching its status chip. */
+.confirm-fase-em_producao { --cor-fase: #1f63c6; }
+.confirm-fase-aguardando_entrega { --cor-fase: #9e18dc; }
+.confirm-fase-entregue { --cor-fase: #06754c; }
+.confirm-fase-esperando_fazer { --cor-fase: #ac4700; }
+.confirm-fase-aguardando_sinal { --cor-fase: #9b5300; }
+
 .confirm-perigo {
   background: var(--destructive);
   color: var(--destructive-foreground);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .confirm-fase {
+    transition: none;
+  }
+
   .confirm-dialog {
     animation: none;
   }

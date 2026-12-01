@@ -59,6 +59,7 @@ export default function AcaoAvancarFase({ pedido, onPedidoAtualizado }) {
           textoConfirmar={ROTULO_ACAO_FASE[statusAtual]}
           textoCancelar="Voltar"
           perigoso={confirmacao.perigoso}
+          classeConfirmar={`confirm-fase confirm-fase-${proxima.toLowerCase()}`}
           ocupado={enviando}
           onConfirm={avancar}
           onCancel={() => setConfirmando(false)}
