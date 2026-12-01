@@ -111,10 +111,10 @@ describe('AppTopbar - usuário logado', () => {
     render(<AppTopbar />)
 
     await waitFor(() => expect(api.get).toHaveBeenCalled())
-    expect(screen.getByLabelText('Dona Exemplo, Dona')).toBeInTheDocument()
+    expect(screen.getByLabelText('Dona Exemplo, Gestão')).toBeInTheDocument()
     expect(screen.getByText('D')).toBeInTheDocument()
     expect(screen.getByText('Dona Exemplo')).toBeInTheDocument()
-    expect(screen.getByText('(Dona)')).toBeInTheDocument()
+    expect(screen.getByText('(Gestão)')).toBeInTheDocument()
     expect(screen.queryByText(/Administrador/)).not.toBeInTheDocument()
     await screen.findByRole('button', { name: 'Notificações' })
   })
@@ -123,7 +123,7 @@ describe('AppTopbar - usuário logado', () => {
     simularSessao(FUNCIONARIA, 'FUNCIONARIA')
     render(<AppTopbar />)
 
-    expect(await screen.findByLabelText('Funcionária Exemplo, Funcionária')).toBeInTheDocument()
+    expect(await screen.findByLabelText('Funcionária Exemplo, Equipe')).toBeInTheDocument()
     expect(screen.getByText('F')).toBeInTheDocument()
   })
 
