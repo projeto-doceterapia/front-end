@@ -58,8 +58,8 @@ async function abrirNovoCliente() {
 }
 
 function preencherObrigatorios() {
-  fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Cliente Novo' } })
-  fireEvent.change(screen.getByLabelText('Telefone'), { target: { value: '+55 11 90000-0002' } })
+  fireEvent.change(screen.getByLabelText(/^Nome/), { target: { value: 'Cliente Novo' } })
+  fireEvent.change(screen.getByLabelText(/^Telefone/), { target: { value: '+55 11 90000-0002' } })
   fireEvent.change(screen.getByLabelText(/^Endereço/), { target: { value: 'Rua Exemplo, 10' } })
 }
 
@@ -268,9 +268,9 @@ describe('Clientes', () => {
 
   it.each([
     [{ campo: 'cep', valor: '01001000' }, 'CEP', '01001-000'],
-    [{ campo: 'telefone', valor: '11900000001' }, 'Telefone', '11900000001'],
+    [{ campo: 'telefone', valor: '11900000001' }, /^Telefone/, '(11) 90000-0001'],
     [{ campo: 'endereco', valor: 'Avenida Exemplo' }, /^Endereço/, 'Avenida Exemplo'],
-    [{ campo: 'nome', valor: 'Cliente Exemplo' }, 'Nome', 'Cliente Exemplo'],
+    [{ campo: 'nome', valor: 'Cliente Exemplo' }, /^Nome/, 'Cliente Exemplo'],
   ])('abre o novo cliente pedido pelo pedido com %o preenchido', async (prefill, rotulo, valor) => {
     renderComToast(<Clientes novoClientePedido={prefill} onClienteCriado={vi.fn()} onCancelarNovoCliente={vi.fn()} />)
 
@@ -314,5 +314,29 @@ describe('Clientes', () => {
 
     expect(await screen.findByText('Cliente salvo.')).toBeInTheDocument()
     expect(onClienteCriado).not.toHaveBeenCalled()
+  })
+
+  it('mostra os erros dos campos obrigatórios sem salvar', async () => {
+    await abrirNovoCliente()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar cliente' }))
+
+    expect(await screen.findByText('Informe o nome do cliente.')).toBeInTheDocument()
+    expect(screen.getByText('Informe o telefone.')).toBeInTheDocument()
+    expect(screen.getByText('Informe o endereço.')).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Endereço/)).toHaveAttribute('aria-invalid', 'true')
+    expect(api.post).not.toHaveBeenCalled()
+  })
+
+  it('aplica a máscara no telefone e recusa número incompleto', async () => {
+    await abrirNovoCliente()
+    preencherObrigatorios()
+    expect(screen.getByLabelText(/^Telefone/)).toHaveValue('(11) 90000-0002')
+
+    fireEvent.change(screen.getByLabelText(/^Telefone/), { target: { value: '11900' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar cliente' }))
+
+    expect(await screen.findByText('Informe o DDD e o número completo.')).toBeInTheDocument()
+    expect(api.post).not.toHaveBeenCalled()
   })
 })

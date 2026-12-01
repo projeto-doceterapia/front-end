@@ -1765,6 +1765,8 @@ button {
   white-space: nowrap;
 }
 .client-stat small em {
+  color: inherit;
+  font-size: inherit;
   font-style: normal;
 }
 .client-stat-rotulo-curto {
@@ -1905,6 +1907,10 @@ button {
   border-radius: 9px;
   color: var(--ink);
   font: inherit;
+  font-size: 0.875rem;
+}
+.catalog-form [aria-invalid='true'] {
+  border-color: var(--error);
 }
 .catalog-form textarea {
   min-height: 62px;
