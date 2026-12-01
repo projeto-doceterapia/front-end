@@ -22,6 +22,7 @@ function App() {
   const [rascunho, setRascunho] = useState(RASCUNHO_VAZIO)
   const [rascunhoRecuperado, setRascunhoRecuperado] = useState(null)
   const [retornoPedido, setRetornoPedido] = useState(null)
+  const [pedidoRegistrado, setPedidoRegistrado] = useState(null)
 
   // The order draft lives only in memory, so logging out discards it.
   if (!usuario && (tela !== 'agenda' || rascunho !== RASCUNHO_VAZIO || retornoPedido)) {
@@ -47,6 +48,7 @@ function App() {
 
   function navegar(id) {
     setRetornoPedido(null)
+    setPedidoRegistrado(null)
     if (id === 'pedidos' || id === 'registrar-pedido') {
       abrirPedido('agenda')
       return
@@ -71,9 +73,11 @@ function App() {
     setRascunhoRecuperado(null)
   }
 
-  function concluirPedido() {
+  // A saved order opens in the history with its detail, so payment and phase can follow right away.
+  function concluirPedido(idPedido) {
     descartarRascunho()
-    setTela(origemPedido)
+    setPedidoRegistrado(idPedido ?? null)
+    setTela('historico-pedidos')
   }
 
   function renderizarTela() {
@@ -97,7 +101,7 @@ function App() {
     }
 
     if (tela === 'producao') return <Producao onNewOrder={() => abrirPedido('producao')} />
-    if (tela === 'historico-pedidos') return <HistoricoPedidos onNewOrder={() => abrirPedido('historico-pedidos')} />
+    if (tela === 'historico-pedidos') return <HistoricoPedidos key={pedidoRegistrado ?? 'historico'} pedidoInicial={pedidoRegistrado} onNewOrder={() => abrirPedido('historico-pedidos')} />
 
     if (tela === 'visao-geral') {
       return <VisaoGeral />

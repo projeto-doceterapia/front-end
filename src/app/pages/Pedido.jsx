@@ -10,6 +10,10 @@ import EtapasPedido from '../../components/pedido/EtapasPedido'
 import Pagamento from '../../components/pedido/Pagamento'
 import ResumoPedido from '../../components/pedido/ResumoPedido'
 import api from '../../services/api'
+import { avancarStatus } from '../../services/pedidos'
+import useToast from '../../components/feedback/useToast'
+import useConfirmacaoComFalta from '../../components/pedido/useConfirmacaoComFalta'
+import { codigoPedido } from '../../components/pedidos/pedidoUtils'
 import CampoPedido from '../../components/pedido/CampoPedido'
 import ComboCliente from '../../components/pedidos/ComboCliente'
 import { errosClienteEntrega } from '../../components/pedido/validacaoPedido'
@@ -28,7 +32,9 @@ export default function Pedido({ rascunho, onRascunhoChange, avisoRecuperado, on
   const [produtos, setProdutos] = useState([])
   const [clientes, setClientes] = useState([])
   const [estadoClientes, setEstadoClientes] = useState('carregando')
-  const [salvando, setSalvando] = useState(false)
+  const [salvando, setSalvando] = useState(null)
+  const toast = useToast()
+  const { executar, dialogo } = useConfirmacaoComFalta()
   const [erro, setErro] = useState('')
   const [errosCampos, setErrosCampos] = useState({})
   const [ajudaEndereco, setAjudaEndereco] = useState(false)
@@ -165,39 +171,63 @@ export default function Pedido({ rascunho, onRascunhoChange, avisoRecuperado, on
     setEtapa(etapa - 1)
   }
 
-  async function salvarOrcamento() {
-    setSalvando(true)
+  async function criarOrcamento() {
+    const pedido = {
+      clienteId: cliente.idCliente,
+      tipoPedido: 'ORCAMENTO',
+      statusPedido: 'ORCAMENTO',
+      formaEntrega: dados.formaEntrega,
+      enderecoEntrega: entrega ? dados.enderecoEntrega : null,
+      cep: entrega && dados.cep.length === 8 ? dados.cep : null,
+      dataEntrega: dados.dataEntrega,
+      anotacao: dados.anotacao,
+    }
+
+    const resposta = await api.post('/pedidos', pedido)
+
+    await Promise.all(itens.map((item) => api.post('/itens-pedido', {
+      fkProduto: item.produto.idProduto,
+      fkPedido: resposta.data.idPedido,
+      quantidade: item.quantidade,
+      valorUnitario: item.produto.precoAtual,
+      observacao: null,
+    })))
+
+    return resposta.data.idPedido
+  }
+
+  // The API always creates an order as a quote; registering confirms it right away through the status endpoint.
+  async function salvar(confirmar) {
+    if (salvando) return
+    setSalvando(confirmar ? 'pedido' : 'orcamento')
     setErro('')
 
+    let idPedido
     try {
-      const pedido = {
-        clienteId: cliente.idCliente,
-        tipoPedido: 'ORCAMENTO',
-        statusPedido: 'ORCAMENTO',
-        formaEntrega: dados.formaEntrega,
-        enderecoEntrega: entrega ? dados.enderecoEntrega : null,
-        cep: entrega && dados.cep.length === 8 ? dados.cep : null,
-        dataEntrega: dados.dataEntrega,
-        anotacao: dados.anotacao,
-      }
-
-      const resposta = await api.post('/pedidos', pedido)
-
-      await Promise.all(itens.map((item) => api.post('/itens-pedido', {
-        fkProduto: item.produto.idProduto,
-        fkPedido: resposta.data.idPedido,
-        quantidade: item.quantidade,
-        valorUnitario: item.produto.precoAtual,
-        observacao: null,
-      })))
-
-      onConcluido()
+      idPedido = await criarOrcamento()
     } catch (erro) {
-      setErro('Não foi possível salvar o orçamento. Confira os dados e tente novamente.')
+      setErro('Não foi possível salvar o pedido. Confira os dados e tente novamente.')
       console.error(erro)
-    } finally {
-      setSalvando(false)
+      setSalvando(null)
+      return
     }
+
+    const codigo = codigoPedido(idPedido)
+    if (!confirmar) {
+      toast.sucesso(`Orçamento ${codigo} salvo.`)
+      onConcluido(idPedido)
+      return
+    }
+
+    try {
+      const resultado = await executar((confirmarComFalta) => avancarStatus(idPedido, 'AGUARDANDO_SINAL', confirmarComFalta))
+      if (resultado.cancelado) toast.erro(`Pedido ${codigo} salvo como orçamento. Confirme-o no detalhe quando quiser.`)
+      else if (!resultado.comFalta) toast.sucesso(`Pedido ${codigo} registrado. Aguardando o sinal.`)
+    } catch (erro) {
+      toast.erro(`Pedido ${codigo} salvo como orçamento, mas não foi confirmado. Confirme-o no detalhe.`)
+      console.error(erro)
+    }
+    onConcluido(idPedido)
   }
 
   return (
@@ -268,18 +298,19 @@ export default function Pedido({ rascunho, onRascunhoChange, avisoRecuperado, on
       {etapa === 2 && (
         <div className="order-content items-content">
           <CatalogoProdutos produtos={produtos} aoAdicionar={adicionar} dinheiro={dinheiro} />
-          <Carrinho itens={itens} total={total} dinheiro={dinheiro} aoRemover={remover} aoAlterarQuantidade={alterarQuantidade} />
+          <Carrinho itens={itens} total={total} dinheiro={dinheiro} aoRemover={remover} aoAlterarQuantidade={alterarQuantidade} aoContinuar={avancar} />
         </div>
       )}
 
       {etapa === 3 && (
         <div className="order-content payment-content">
           <Pagamento total={total} dinheiro={dinheiro} dados={dados} aoAlterar={alterarDados} />
-          <ResumoPedido itens={itens} total={total} dinheiro={dinheiro} cliente={cliente} dados={dados} aoConfirmar={salvarOrcamento} salvando={salvando} />
+          <ResumoPedido itens={itens} total={total} dinheiro={dinheiro} cliente={cliente} dados={dados} aoSalvarOrcamento={() => salvar(false)} aoRegistrar={() => salvar(true)} salvando={salvando} />
         </div>
       )}
 
       <AcoesPedido etapa={etapa} aoVoltar={voltar} aoAvancar={avancar} />
+      {dialogo}
     </main>
   )
 }

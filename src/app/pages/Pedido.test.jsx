@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useState } from 'react'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import renderComToast from '../../test/renderComToast'
 import Pedido from './Pedido'
 import { RASCUNHO_VAZIO } from '../../components/pedido/rascunhoPedido'
 import api from '../../services/api'
 import { buscarEndereco, ERRO_CEP } from '../../services/cep'
 
-vi.mock('../../services/api', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
+vi.mock('../../services/api', () => ({ default: { get: vi.fn(), post: vi.fn(), patch: vi.fn() } }))
 vi.mock('../../services/cep', () => ({
   buscarEndereco: vi.fn(),
   ERRO_CEP: { INVALIDO: 'INVALIDO', NAO_ENCONTRADO: 'NAO_ENCONTRADO', INDISPONIVEL: 'INDISPONIVEL' },
@@ -30,7 +31,7 @@ function PedidoComRascunho({ inicial = RASCUNHO_VAZIO, ...props }) {
 }
 
 async function renderizar(props) {
-  render(<PedidoComRascunho {...props} />)
+  renderComToast(<PedidoComRascunho {...props} />)
   await waitFor(() => expect(screen.queryByText('Carregando clientes...')).not.toBeInTheDocument())
 }
 
@@ -51,11 +52,11 @@ function informarData() {
   fireEvent.change(screen.getByLabelText(/^Data de entrega/), { target: { name: 'dataEntrega', value: '2099-11-20' } })
 }
 
-async function salvarComUmItem() {
+async function salvarComUmItem(botao = 'Salvar como orçamento') {
   fireEvent.click(screen.getByRole('button', { name: 'Continuar: escolher itens' }))
   fireEvent.click(await screen.findByRole('button', { name: 'Adicionar' }))
   fireEvent.click(screen.getByRole('button', { name: 'Continuar: pagamento' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Salvar orçamento' }))
+  fireEvent.click(screen.getByRole('button', { name: botao }))
 }
 
 function enderecoEntrega() {
@@ -70,7 +71,7 @@ describe('Pedido', () => {
 
   it('carrega só os clientes ativos e mostra o carregamento', async () => {
     prepararApi()
-    render(<PedidoComRascunho />)
+    renderComToast(<PedidoComRascunho />)
 
     expect(screen.getByText('Carregando clientes...')).toBeInTheDocument()
     await waitFor(() => expect(api.get).toHaveBeenCalledWith('/clientes/resumo'))
@@ -80,13 +81,13 @@ describe('Pedido', () => {
 
   it('avisa quando os clientes não carregam ou não existem', async () => {
     api.get.mockRejectedValueOnce(new Error('rede'))
-    render(<PedidoComRascunho />)
+    renderComToast(<PedidoComRascunho />)
     expect(await screen.findByText('Não foi possível carregar os clientes.')).toBeInTheDocument()
   })
 
   it('avisa quando ainda não há clientes', async () => {
     api.get.mockResolvedValue({ data: [] })
-    render(<PedidoComRascunho />)
+    renderComToast(<PedidoComRascunho />)
     expect(await screen.findByText('Nenhum cliente cadastrado ainda.')).toBeInTheDocument()
   })
 
@@ -138,7 +139,7 @@ describe('Pedido', () => {
 
   it('explica cada campo inválido e liga a mensagem ao campo', async () => {
     api.get.mockResolvedValue({ data: [] })
-    render(<PedidoComRascunho />)
+    renderComToast(<PedidoComRascunho />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Continuar: escolher itens' }))
 
@@ -151,7 +152,7 @@ describe('Pedido', () => {
 
   it('mostra a data escolhida por extenso', async () => {
     api.get.mockResolvedValue({ data: [] })
-    render(<PedidoComRascunho />)
+    renderComToast(<PedidoComRascunho />)
 
     fireEvent.change(screen.getByLabelText(/Data de entrega/), { target: { value: '2099-11-29' } })
 
@@ -248,5 +249,42 @@ describe('Pedido', () => {
     expect(enderecoEntrega()).toHaveValue('Rua Editada, 1')
     fireEvent.click(screen.getByRole('button', { name: 'Usar endereço do cadastro' }))
     expect(enderecoEntrega()).toHaveValue('Avenida Teste, 20')
+  })
+
+  it('registrar pedido confirma o orçamento e abre o pedido salvo', async () => {
+    prepararApi()
+    api.patch.mockResolvedValue({ data: { idPedido: 42, statusPedido: 'AGUARDANDO_SINAL' } })
+    const onConcluido = vi.fn()
+    await renderizar({ onConcluido })
+    escolherCliente('Cliente Exemplo')
+    informarData()
+    await salvarComUmItem('Registrar pedido')
+    await waitFor(() => expect(onConcluido).toHaveBeenCalledWith(42))
+    expect(api.patch).toHaveBeenCalledWith('/pedidos/42/status', null, { params: { statusPedido: 'AGUARDANDO_SINAL' } })
+    expect(await screen.findByText('Pedido #0042 registrado. Aguardando o sinal.')).toBeInTheDocument()
+  })
+
+  it('salvar como orçamento não confirma e abre o pedido salvo', async () => {
+    prepararApi()
+    const onConcluido = vi.fn()
+    await renderizar({ onConcluido })
+    escolherCliente('Cliente Exemplo')
+    informarData()
+    await salvarComUmItem()
+    await waitFor(() => expect(onConcluido).toHaveBeenCalledWith(42))
+    expect(api.patch).not.toHaveBeenCalled()
+  })
+
+  it('o botão de continuar fica logo abaixo dos itens', async () => {
+    prepararApi()
+    await renderizar()
+    escolherCliente('Cliente Exemplo')
+    informarData()
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar: escolher itens' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Adicionar' }))
+    const carrinho = screen.getByRole('heading', { name: 'Itens do pedido' }).closest('aside')
+    expect(carrinho).toContainElement(screen.getByRole('button', { name: 'Continuar: pagamento' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Remover Bolo de cenoura' }))
+    expect(screen.queryByText('Bolo de cenoura', { selector: '.cart-item-head strong' })).not.toBeInTheDocument()
   })
 })

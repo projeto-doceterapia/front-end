@@ -19,6 +19,11 @@ export const CONFIRMACAO_FASE = {
     mensagem: 'Os insumos serão baixados do estoque e a baixa não é desfeita se o pedido for cancelado.',
     perigoso: false,
   },
+  EM_PRODUCAO: {
+    titulo: 'Marcar como pronto?',
+    mensagem: 'O pedido sai da produção e fica aguardando a entrega ou a retirada.',
+    perigoso: false,
+  },
   AGUARDANDO_ENTREGA: {
     titulo: 'Marcar como entregue?',
     mensagem: 'Depois de entregue, o pedido não pode mais mudar de fase nem ser cancelado.',

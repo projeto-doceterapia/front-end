@@ -15,11 +15,11 @@ describe('fluxoPedido', () => {
     })
   })
 
-  it('confirma só ao iniciar produção e ao entregar', () => {
+  it('confirma ao iniciar produção, ao marcar como pronto e ao entregar', () => {
     expect(precisaConfirmar('ESPERANDO_FAZER')).toBe(true)
+    expect(precisaConfirmar('EM_PRODUCAO')).toBe(true)
     expect(precisaConfirmar('AGUARDANDO_ENTREGA')).toBe(true)
     expect(precisaConfirmar('ORCAMENTO')).toBe(false)
-    expect(precisaConfirmar('EM_PRODUCAO')).toBe(false)
   })
 
   it('cancela só pedidos não finalizados', () => {
