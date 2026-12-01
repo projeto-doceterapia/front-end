@@ -30,8 +30,10 @@ describe('Calendario - lotação', () => {
   it('escreve o nível e a quantidade em cada dia com a mesma cor da legenda', () => {
     renderizar(FAROL, [pedido(1, '2026-11-10'), pedido(2, '2026-11-12'), pedido(3, '2026-11-12'), pedido(4, '2026-11-12')])
 
-    const pouca = screen.getByText('Pouca demanda · 1 pedido').closest('button')
-    const sobrecarregado = screen.getByText('Sobrecarregado · 3 pedidos').closest('button')
+    const pouca = screen.getByText('10', { selector: '.day-number' }).closest('button')
+    const sobrecarregado = screen.getByText('12', { selector: '.day-number' }).closest('button')
+    expect(pouca).toHaveTextContent('Pouca demanda · 1 pedido')
+    expect(sobrecarregado).toHaveTextContent('Sobrecarregado · 3 pedidos')
     expect(pouca).toHaveClass('free')
     expect(sobrecarregado).toHaveClass('full')
     // 2026-11-11 is a Wednesday without orders; 2026-11-15 is a Sunday, a day off.

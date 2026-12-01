@@ -383,10 +383,8 @@ button {
 }
 
 .order-tags span {
-  padding: 3px 6px;
-  border-radius: 4px;
-  background: #f9dce0;
-  color: #8c565b;
+  font-weight: 700;
+  color: var(--foreground);
 }
 
 .order-tags b {
@@ -2111,3 +2109,15 @@ td > .order-status + .stock-shortage-tag { margin-top: var(--space-1); }
 .order-reset:hover { background: var(--background); }
 .order-reset:hover::after, .order-reset:focus-visible::after { content: attr(aria-label); position: absolute; z-index: 6; top: calc(100% + 6px); right: 0; padding: 6px 10px; border-radius: 6px; background: var(--ink); color: var(--primary-foreground); font-size: 0.8125rem; white-space: nowrap; pointer-events: none; }
 .order-reset:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+
+/* The day level sits on its own line so long labels like "Sobrecarregado" fit narrow cells. */
+.day-order .day-nivel {
+  display: block;
+  font-size: 0.8125rem;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.day-order .day-sep {
+  display: none;
+}

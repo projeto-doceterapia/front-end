@@ -71,7 +71,7 @@ export default function Producao({ onNewOrder }) {
   const entreguesHoje = entregasHoje.filter((pedido) => pedido.statusPedido === 'ENTREGUE').length
   const contar = (status) => emAndamento.filter((pedido) => pedido.statusPedido === status).length
   const resumo = [
-    { titulo: 'Entregas hoje (concluídas/total)', valor: `${entreguesHoje}/${entregasHoje.length}`, icone: Truck, cor: 'summary-rose', filtro: 'hoje' },
+    { titulo: 'Entregas hoje', valor: <>{entreguesHoje}/{entregasHoje.length} <small>concluídas</small></>, icone: Truck, cor: 'summary-rose', filtro: 'hoje' },
     { titulo: 'Prontos para entrega', valor: contar('AGUARDANDO_ENTREGA'), icone: PackageCheck, cor: 'summary-purple', filtro: 'AGUARDANDO_ENTREGA' },
     { titulo: 'Em produção', valor: contar('EM_PRODUCAO'), icone: ChefHat, cor: 'summary-blue', filtro: 'EM_PRODUCAO' },
     { titulo: 'Aguardando produção', valor: contar('ESPERANDO_FAZER'), icone: Clock3, cor: 'summary-orange', filtro: 'ESPERANDO_FAZER' },

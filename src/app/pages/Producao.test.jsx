@@ -78,7 +78,7 @@ describe('Producao', () => {
     await screen.findByRole('button', { name: 'Ver pedido #0002' })
     const indicadores = screen.getAllByRole('button', { pressed: false }).filter((botao) => botao.classList.contains('orders-summary-filter'))
     expect(indicadores.map((botao) => botao.textContent)).toEqual([
-      'Entregas hoje (concluídas/total)1/2',
+      'Entregas hoje1/2 concluídas',
       'Prontos para entrega1',
       'Em produção0',
       'Aguardando produção1',
