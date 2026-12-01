@@ -80,13 +80,25 @@ function proximaParcela(pagamento, statusPedido) {
 }
 
 export default function PagamentoPedido({ pedido, pagamento: pagamentoInicial, onPedidoAtualizado }) {
-  const [pagamento, setPagamento] = useState(pagamentoInicial || null)
-  const [carga, setCarga] = useState(pagamentoInicial ? 'pronto' : 'carregando')
-  const [tentativa, setTentativa] = useState(0)
   const statusPedido = pedido.statusPedido
+  // A quote has no payment yet: the API creates it when the order is confirmed, so there is nothing to fetch.
+  const orcamento = statusPedido === 'ORCAMENTO'
+  const [pagamento, setPagamento] = useState(pagamentoInicial || null)
+  const [carga, setCarga] = useState(() => {
+    if (pagamentoInicial) return 'pronto'
+    return orcamento ? 'sem-pagamento' : 'carregando'
+  })
+  const [tentativa, setTentativa] = useState(0)
+  const [statusAnterior, setStatusAnterior] = useState(statusPedido)
+
+  // Confirming the order creates its payment, so leaving the quote phase loads it without reopening the detail.
+  if (statusAnterior !== statusPedido) {
+    setStatusAnterior(statusPedido)
+    if (!pagamento && !orcamento) setCarga('carregando')
+  }
 
   useEffect(() => {
-    if (pagamentoInicial) return undefined
+    if (pagamentoInicial || orcamento) return undefined
     let ativo = true
     buscarPagamentoDoPedido(pedido.idPedido)
       .then((resposta) => {
@@ -100,7 +112,7 @@ export default function PagamentoPedido({ pedido, pagamento: pagamentoInicial, o
     return () => {
       ativo = false
     }
-  }, [pagamentoInicial, pedido.idPedido, tentativa])
+  }, [pagamentoInicial, orcamento, pedido.idPedido, tentativa])
 
   function tentarNovamente() {
     setCarga('carregando')
