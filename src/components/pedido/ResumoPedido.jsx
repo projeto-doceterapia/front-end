@@ -13,7 +13,7 @@ export default function ResumoPedido({ itens, total, dinheiro, cliente, dados, a
         <hr /><p className="summary-total">Valor total <b>{dinheiro(total)}</b></p>
         <div className="summary-actions">
           <button type="button" className="outline-button" onClick={aoSalvarOrcamento} disabled={Boolean(salvando)}><FileText size={16} aria-hidden="true" />{salvando === 'orcamento' ? 'Salvando...' : 'Salvar como orçamento'}</button>
-          <button type="button" className="primary-button" onClick={aoRegistrar} disabled={Boolean(salvando)}><Check size={16} aria-hidden="true" />{salvando === 'pedido' ? 'Registrando...' : 'Registrar pedido'}</button>
+          <button type="button" className="primary-button botao-preenche" onClick={aoRegistrar} disabled={Boolean(salvando)}><Check size={16} aria-hidden="true" />{salvando === 'pedido' ? 'Registrando...' : 'Registrar pedido'}</button>
         </div>
         <p className="summary-actions-hint">O orçamento fica salvo para confirmar depois. Ao registrar, o pedido já fica aguardando o sinal.</p>
       </div>

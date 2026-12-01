@@ -3,7 +3,7 @@ export default function AcoesPedido({ etapa, aoVoltar, aoAvancar }) {
   return (
     <footer className="order-actions">
       <button type="button" className="outline-button order-back" onClick={aoVoltar}>Voltar</button>
-      {etapa === 1 && <button type="button" className="primary-button" onClick={aoAvancar}>Continuar: escolher itens</button>}
+      {etapa === 1 && <button type="button" className="primary-button botao-preenche" onClick={aoAvancar}>Continuar: escolher itens</button>}
     </footer>
   )
 }
