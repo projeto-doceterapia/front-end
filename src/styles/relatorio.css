@@ -194,7 +194,7 @@
   background: var(--primary);
 }
 
-.folha-impressao::after {
+.relatorio .folha-impressao::after {
   content: '';
   display: block;
   height: 4mm;
