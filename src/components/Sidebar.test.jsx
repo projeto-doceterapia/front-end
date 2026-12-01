@@ -81,6 +81,21 @@ describe('Sidebar', () => {
     expect(screen.queryByRole('button', { name: /opções de Pedidos/ })).not.toBeInTheDocument()
   })
 
+  it('com o menu recolhido o ícone de Pedidos abre as opções e fecha ao navegar', () => {
+    const aoNavegar = vi.fn()
+    render(<Sidebar telaAtual="agenda" aoNavegar={aoNavegar} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Recolher menu' }))
+    const pedidos = screen.getByRole('button', { name: 'Pedidos' })
+
+    fireEvent.click(pedidos)
+
+    expect(aoNavegar).not.toHaveBeenCalled()
+    expect(pedidos).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Histórico' }))
+    expect(aoNavegar).toHaveBeenCalledWith('historico-pedidos')
+    expect(screen.queryByRole('button', { name: 'Histórico' })).not.toBeInTheDocument()
+  })
+
   describe('menu recolhível', () => {
     afterEach(() => {
       vi.unstubAllGlobals()

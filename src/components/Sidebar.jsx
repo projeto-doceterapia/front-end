@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   CalendarDays,
   ChefHat,
@@ -79,6 +79,39 @@ export default function Sidebar({ telaAtual, aoNavegar }) {
   const [expandidoNaTelaMedia, setExpandidoNaTelaMedia] = useState(false)
   const recolhidoAgora = media ? !expandidoNaTelaMedia : recolhido
   const compacta = estreita || recolhidoAgora
+  // In the compact menu only the Pedidos icon shows, so it opens its options in a flyout instead of navigating.
+  const [flyoutAberto, setFlyoutAberto] = useState(false)
+  const grupoPedidos = useRef(null)
+  const flyoutVisivel = compacta && flyoutAberto
+
+  useEffect(() => {
+    if (!flyoutVisivel) return undefined
+    function fecharFora(evento) {
+      if (!grupoPedidos.current?.contains(evento.target)) setFlyoutAberto(false)
+    }
+    function fecharEsc(evento) {
+      if (evento.key === 'Escape') setFlyoutAberto(false)
+    }
+    document.addEventListener('mousedown', fecharFora)
+    document.addEventListener('keydown', fecharEsc)
+    return () => {
+      document.removeEventListener('mousedown', fecharFora)
+      document.removeEventListener('keydown', fecharEsc)
+    }
+  }, [flyoutVisivel])
+
+  function clicarItem(id, expandido) {
+    if (expandido && compacta) {
+      setFlyoutAberto(!flyoutAberto)
+      return
+    }
+    aoNavegar(id)
+  }
+
+  function navegarSubitem(subId) {
+    setFlyoutAberto(false)
+    aoNavegar(subId)
+  }
 
   function alternar() {
     if (media) {
@@ -115,13 +148,15 @@ export default function Sidebar({ telaAtual, aoNavegar }) {
         {itens.map(({ id, label, icone: Icone, expandido }) => {
           const ativo = telaAtual === id || (id === 'pedidos' && pedidosAtivos)
           return (
-            <div className="sidebar-item-group" key={id}>
+            <div className="sidebar-item-group" key={id} ref={expandido ? grupoPedidos : undefined}>
               <div className="sidebar-item-linha">
                 <button
                   className={`sidebar-item ${ativo ? 'active' : ''}`}
                   type="button"
-                  onClick={() => aoNavegar(id)}
+                  onClick={() => clicarItem(id, expandido)}
                   aria-current={ativo ? 'page' : undefined}
+                  aria-expanded={expandido && compacta ? flyoutVisivel : undefined}
+                  aria-controls={expandido && compacta ? 'sidebar-submenu-pedidos' : undefined}
                   title={compacta ? label : undefined}
                 >
                   <Icone size={19} strokeWidth={1.8} aria-hidden="true" />
@@ -140,15 +175,16 @@ export default function Sidebar({ telaAtual, aoNavegar }) {
                   </button>
                 )}
               </div>
-              {expandido && !compacta && submenuAberto && (
-                <div className="sidebar-submenu" id="sidebar-submenu-pedidos">
+              {expandido && (compacta ? flyoutVisivel : submenuAberto) && (
+                <div className={`sidebar-submenu ${compacta ? 'sidebar-flyout' : ''}`} id="sidebar-submenu-pedidos">
                   {subitensPedidos.map(({ id: subId, tela, label: subLabel, icone: SubIcone }) => (
                     <button
                       key={subId}
                       type="button"
                       className={telaAtual === tela ? 'active' : ''}
-                      onClick={() => aoNavegar(subId)}
+                      onClick={() => navegarSubitem(subId)}
                       aria-current={telaAtual === tela ? 'page' : undefined}
+                      title={compacta ? subLabel : undefined}
                     >
                       <SubIcone size={15} aria-hidden="true" />
                       <span className="sidebar-rotulo">{subLabel}</span>
