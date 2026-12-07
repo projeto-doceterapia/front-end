@@ -1,10 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { plural } from '../formatos'
-import { NIVEIS_FAROL, faixasFarol, farolConfigurado, nivelFarol } from './farolUtils'
-
-function dataISO(ano, mes, dia) {
-  return `${ano}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`
-}
+import { NIVEIS_FAROL, dataISODoDia, faixasFarol, farolConfigurado, hojeISO } from './farolUtils'
 
 function legendaFarol(farol) {
   if (!farol) return 'Clique em um dia para ver os pedidos. Defina os limites de lotação para destacar os dias cheios.'
@@ -15,25 +11,19 @@ function legendaFarol(farol) {
       {faixasFarol(farol).map(({ nivel, texto }) => (
         <span className={`legenda-farol ${NIVEIS_FAROL[nivel].classe}`} key={nivel}><i aria-hidden="true" /> {NIVEIS_FAROL[nivel].rotulo}: {texto}</span>
       ))}
+      <span className="legenda-farol neutral"><i aria-hidden="true" /> Folga ou dia passado</span>
     </>
   )
 }
 
-export default function Calendario({ pedidos, farol, mesExibido, dataSelecionada, aoMudarMes, aoIrParaHoje, aoSelecionarData }) {
+export default function Calendario({ pedidos, farol, niveis = {}, mesExibido, dataSelecionada, aoMudarMes, aoIrParaHoje, aoSelecionarData }) {
   const ano = mesExibido.getFullYear()
   const mes = mesExibido.getMonth()
   const primeiroDia = new Date(ano, mes, 1).getDay()
   const totalDias = new Date(ano, mes + 1, 0).getDate()
   const dias = [...Array(primeiroDia).fill(null), ...Array.from({ length: totalDias }, (_, indice) => indice + 1)]
   const nomeMes = mesExibido.toLocaleDateString('pt-BR', { month: 'long' })
-
-  function pedidosDoDia(dia) {
-    const data = dataISO(ano, mes, dia)
-    return pedidos.filter((pedido) => pedido.dataEntrega === data)
-  }
-
-  const hoje = new Date()
-  const hojeISO = dataISO(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())
+  const hoje = hojeISO()
 
   return (
     <div className="calendar-card">
@@ -54,17 +44,17 @@ export default function Calendario({ pedidos, farol, mesExibido, dataSelecionada
         {dias.map((dia, indice) => {
           if (!dia) return <div className="calendar-day empty" key={`vazio-${indice}`} />
 
-          const pedidosDia = pedidosDoDia(dia)
-          const data = dataISO(ano, mes, dia)
-          const nivel = nivelFarol(pedidosDia.length, farol)
+          const data = dataISODoDia(ano, mes, dia)
+          const quantidade = pedidos.filter((pedido) => pedido.dataEntrega === data).length
+          const nivel = niveis[data]
           const selecionado = dataSelecionada === data
-          const classe = `calendar-day ${nivel ? NIVEIS_FAROL[nivel].classe : 'neutral'}${selecionado ? ' selected' : ''}${data === hojeISO ? ' today' : ''}`
+          const classe = `calendar-day ${nivel ? NIVEIS_FAROL[nivel].classe : 'neutral'}${selecionado ? ' selected' : ''}${data === hoje ? ' today' : ''}`
 
           return (
-            <button type="button" className={classe} onClick={() => aoSelecionarData(data)} aria-pressed={selecionado} aria-current={data === hojeISO ? 'date' : undefined} key={data}>
+            <button type="button" className={classe} onClick={() => aoSelecionarData(data)} aria-pressed={selecionado} aria-current={data === hoje ? 'date' : undefined} key={data}>
               <span className="day-number">{dia}</span>
-              {!!pedidosDia.length && (
-                <strong className="day-order">{nivel && <>{NIVEIS_FAROL[nivel].rotulo} · </>}{plural(pedidosDia.length, 'pedido', 'pedidos')}</strong>
+              {(nivel || quantidade > 0) && (
+                <strong className="day-order">{nivel && <><span className="day-nivel">{NIVEIS_FAROL[nivel].rotulo}</span><span className="day-sep"> · </span></>}{plural(quantidade, 'pedido', 'pedidos')}</strong>
               )}
             </button>
           )

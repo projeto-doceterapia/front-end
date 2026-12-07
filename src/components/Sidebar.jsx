@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   CalendarDays,
   ChefHat,
@@ -19,7 +19,6 @@ import { NOME_NEGOCIO } from './identidade'
 const itens = [
   { id: 'agenda', label: 'Agenda', icone: CalendarDays },
   { id: 'visao-geral', label: 'Visão Geral', icone: Grid2x2 },
-  { id: 'producao', label: 'Produção', icone: ChefHat },
   { id: 'clientes', label: 'Clientes', icone: UsersRound },
   { id: 'pedidos', label: 'Pedidos', icone: ShoppingBasket, expandido: true },
   { id: 'produtos', label: 'Produtos', icone: CookingPot },
@@ -27,6 +26,7 @@ const itens = [
 ]
 
 const subitensPedidos = [
+  { id: 'producao', tela: 'producao', label: 'Produção', icone: ChefHat },
   { id: 'registrar-pedido', tela: 'pedido', label: 'Registrar Pedido', icone: ClipboardList },
   { id: 'historico-pedidos', tela: 'historico-pedidos', label: 'Histórico', icone: PackageCheck },
 ]
@@ -70,7 +70,8 @@ function salvarRecolhido(valor) {
 }
 
 export default function Sidebar({ telaAtual, aoNavegar }) {
-  const pedidosAtivos = ['pedido', 'historico-pedidos'].includes(telaAtual)
+  const pedidosAtivos = subitensPedidos.some(({ tela }) => tela === telaAtual)
+  const [submenuAberto, setSubmenuAberto] = useState(true)
   const estreita = useSyncExternalStore(assinarEstreita, telaEstreita)
   const media = useSyncExternalStore(assinarMedia, telaMedia)
   const [recolhido, setRecolhido] = useState(lerRecolhido)
@@ -78,6 +79,39 @@ export default function Sidebar({ telaAtual, aoNavegar }) {
   const [expandidoNaTelaMedia, setExpandidoNaTelaMedia] = useState(false)
   const recolhidoAgora = media ? !expandidoNaTelaMedia : recolhido
   const compacta = estreita || recolhidoAgora
+  // In the compact menu only the Pedidos icon shows, so it opens its options in a flyout instead of navigating.
+  const [flyoutAberto, setFlyoutAberto] = useState(false)
+  const grupoPedidos = useRef(null)
+  const flyoutVisivel = compacta && flyoutAberto
+
+  useEffect(() => {
+    if (!flyoutVisivel) return undefined
+    function fecharFora(evento) {
+      if (!grupoPedidos.current?.contains(evento.target)) setFlyoutAberto(false)
+    }
+    function fecharEsc(evento) {
+      if (evento.key === 'Escape') setFlyoutAberto(false)
+    }
+    document.addEventListener('mousedown', fecharFora)
+    document.addEventListener('keydown', fecharEsc)
+    return () => {
+      document.removeEventListener('mousedown', fecharFora)
+      document.removeEventListener('keydown', fecharEsc)
+    }
+  }, [flyoutVisivel])
+
+  function clicarItem(id, expandido) {
+    if (expandido && compacta) {
+      setFlyoutAberto(!flyoutAberto)
+      return
+    }
+    aoNavegar(id)
+  }
+
+  function navegarSubitem(subId) {
+    setFlyoutAberto(false)
+    aoNavegar(subId)
+  }
 
   function alternar() {
     if (media) {
@@ -114,28 +148,41 @@ export default function Sidebar({ telaAtual, aoNavegar }) {
         {itens.map(({ id, label, icone: Icone, expandido }) => {
           const ativo = telaAtual === id || (id === 'pedidos' && pedidosAtivos)
           return (
-            <div className="sidebar-item-group" key={id}>
-              <button
-                className={`sidebar-item ${ativo ? 'active' : ''}`}
-                type="button"
-                onClick={() => aoNavegar(id)}
-                aria-current={ativo ? 'page' : undefined}
-                title={compacta ? label : undefined}
-              >
-                <Icone size={19} strokeWidth={1.8} aria-hidden="true" />
-                <span className="sidebar-rotulo">{label}</span>
-                {expandido && (
-                  <ChevronDown className="sidebar-chevron" size={15} strokeWidth={1.8} aria-hidden="true" />
+            <div className="sidebar-item-group" key={id} ref={expandido ? grupoPedidos : undefined}>
+              <div className="sidebar-item-linha">
+                <button
+                  className={`sidebar-item ${ativo ? 'active' : ''}`}
+                  type="button"
+                  onClick={() => clicarItem(id, expandido)}
+                  aria-current={ativo ? 'page' : undefined}
+                  aria-expanded={expandido && compacta ? flyoutVisivel : undefined}
+                  aria-controls={expandido && compacta ? 'sidebar-submenu-pedidos' : undefined}
+                  title={compacta ? label : undefined}
+                >
+                  <Icone size={19} strokeWidth={1.8} aria-hidden="true" />
+                  <span className="sidebar-rotulo">{label}</span>
+                </button>
+                {expandido && !compacta && (
+                  <button
+                    type="button"
+                    className={`sidebar-chevron ${submenuAberto ? '' : 'fechado'}`}
+                    onClick={() => setSubmenuAberto(!submenuAberto)}
+                    aria-expanded={submenuAberto}
+                    aria-controls="sidebar-submenu-pedidos"
+                    aria-label={submenuAberto ? 'Recolher opções de Pedidos' : 'Expandir opções de Pedidos'}
+                  >
+                    <ChevronDown size={15} strokeWidth={1.8} aria-hidden="true" />
+                  </button>
                 )}
-              </button>
-              {expandido && (
-                <div className="sidebar-submenu">
+              </div>
+              {expandido && (compacta ? flyoutVisivel : submenuAberto) && (
+                <div className={`sidebar-submenu ${compacta ? 'sidebar-flyout' : ''}`} id="sidebar-submenu-pedidos">
                   {subitensPedidos.map(({ id: subId, tela, label: subLabel, icone: SubIcone }) => (
                     <button
                       key={subId}
                       type="button"
                       className={telaAtual === tela ? 'active' : ''}
-                      onClick={() => aoNavegar(subId)}
+                      onClick={() => navegarSubitem(subId)}
                       aria-current={telaAtual === tela ? 'page' : undefined}
                       title={compacta ? subLabel : undefined}
                     >

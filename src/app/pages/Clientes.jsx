@@ -4,6 +4,7 @@ import api from '../../services/api'
 import Modal from '../../components/Modal'
 import { PageTop } from './Produtos'
 import ClienteCard from '../../components/clientes/ClienteCard'
+import { formatarTelefone, telefoneCompleto } from '../../components/clientes/contatoUtils'
 import CampoCep from '../../components/endereco/CampoCep'
 import { montarEndereco } from '../../components/endereco/enderecoUtils'
 import { mensagemErro } from '../../components/estoque/estoqueUtils'
@@ -26,7 +27,7 @@ const clienteInicial = {
 function formularioDe(cliente) {
   return {
     nome: cliente.nome,
-    telefone: cliente.telefone,
+    telefone: formatarTelefone(cliente.telefone),
     endereco: cliente.endereco,
     cep: cliente.cep ?? '',
     tipoPessoa: cliente.tipoPessoa,
@@ -34,6 +35,15 @@ function formularioDe(cliente) {
     status: cliente.status ?? 'ATIVO',
     observacao: cliente.observacao ?? '',
   }
+}
+
+function validarCliente(form) {
+  const erros = {}
+  if (!form.nome.trim()) erros.nome = 'Informe o nome do cliente.'
+  if (!form.telefone.trim()) erros.telefone = 'Informe o telefone.'
+  else if (!telefoneCompleto(form.telefone)) erros.telefone = 'Informe o DDD e o número completo.'
+  if (!form.endereco.trim()) erros.endereco = 'Informe o endereço.'
+  return erros
 }
 
 export default function Clientes({ novoClientePedido, onClienteCriado, onCancelarNovoCliente }) {
@@ -51,7 +61,8 @@ export default function Clientes({ novoClientePedido, onClienteCriado, onCancela
   const [doPedido, setDoPedido] = useState(Boolean(novoClientePedido))
   const [edicao, setEdicao] = useState(null)
   const [form, setForm] = useState(() =>
-    novoClientePedido ? { ...clienteInicial, [novoClientePedido.campo]: novoClientePedido.valor } : clienteInicial)
+    novoClientePedido ? { ...clienteInicial, [novoClientePedido.campo]: novoClientePedido.campo === 'telefone' ? formatarTelefone(novoClientePedido.valor) : novoClientePedido.valor } : clienteInicial)
+  const [errosCampos, setErrosCampos] = useState({})
   const [ajudaEndereco, setAjudaEndereco] = useState(false)
   const [erro, setErro] = useState('')
   const requisicaoAtual = useRef(0)
@@ -113,6 +124,7 @@ export default function Clientes({ novoClientePedido, onClienteCriado, onCancela
     setDoPedido(false)
     setForm(cliente ? formularioDe(cliente) : clienteInicial)
     setAjudaEndereco(false)
+    setErrosCampos({})
     setModal(true)
   }
 
@@ -129,6 +141,10 @@ export default function Clientes({ novoClientePedido, onClienteCriado, onCancela
 
   async function salvar(evento) {
     evento.preventDefault()
+
+    const erros = validarCliente(form)
+    setErrosCampos(erros)
+    if (Object.keys(erros).length) return
 
     if (form.cep && form.cep.length !== 8) {
       avisarErro('Informe os 8 dígitos do CEP ou deixe o campo vazio.')
@@ -291,22 +307,31 @@ export default function Clientes({ novoClientePedido, onClienteCriado, onCancela
           titulo={edicao ? 'Editar cliente' : 'Novo cliente'}
           aoFechar={fecharModal}
         >
-          <form className="catalog-form" onSubmit={salvar}>
+          <form className="catalog-form" onSubmit={salvar} noValidate>
             <label>
-              Nome
+              <span>Nome <span className="campo-obrigatorio">(obrigatório)</span></span>
               <input
                 required
                 value={form.nome}
+                aria-invalid={errosCampos.nome ? true : undefined}
+                aria-describedby={errosCampos.nome ? 'nome-cliente-erro' : undefined}
                 onChange={(e) => setForm({ ...form, nome: e.target.value })}
               />
+              {errosCampos.nome && <small id="nome-cliente-erro" className="campo-erro">{errosCampos.nome}</small>}
             </label>
             <label>
-              Telefone
+              <span>Telefone <span className="campo-obrigatorio">(obrigatório)</span></span>
               <input
                 required
+                type="tel"
+                inputMode="tel"
+                placeholder="(11) 90000-0000"
                 value={form.telefone}
-                onChange={(e) => setForm({ ...form, telefone: e.target.value })}
+                aria-invalid={errosCampos.telefone ? true : undefined}
+                aria-describedby={errosCampos.telefone ? 'telefone-cliente-erro' : undefined}
+                onChange={(e) => setForm({ ...form, telefone: formatarTelefone(e.target.value) })}
               />
+              {errosCampos.telefone && <small id="telefone-cliente-erro" className="campo-erro">{errosCampos.telefone}</small>}
             </label>
             <CampoCep
               id="cep-cliente"
@@ -315,18 +340,20 @@ export default function Clientes({ novoClientePedido, onClienteCriado, onCancela
               onEnderecoEncontrado={preencherEndereco}
             />
             <label>
-              Endereço
+              <span>Endereço <span className="campo-obrigatorio">(obrigatório)</span></span>
               <input
                 ref={campoEndereco}
                 required
                 maxLength={255}
                 value={form.endereco}
-                aria-describedby={ajudaEndereco ? 'endereco-cliente-ajuda' : undefined}
+                aria-invalid={errosCampos.endereco ? true : undefined}
+                aria-describedby={[ajudaEndereco && 'endereco-cliente-ajuda', errosCampos.endereco && 'endereco-cliente-erro'].filter(Boolean).join(' ') || undefined}
                 onChange={(e) => setForm({ ...form, endereco: e.target.value })}
               />
               {ajudaEndereco && (
                 <small id="endereco-cliente-ajuda">Complete com o número e o complemento.</small>
               )}
+              {errosCampos.endereco && <small id="endereco-cliente-erro" className="campo-erro">{errosCampos.endereco}</small>}
             </label>
             <label>
               Tipo

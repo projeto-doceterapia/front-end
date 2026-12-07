@@ -3,10 +3,10 @@ import ConfirmDialog from '../feedback/ConfirmDialog'
 import useToast from '../feedback/useToast'
 import useConfirmacaoComFalta from '../pedido/useConfirmacaoComFalta'
 import { avancarStatus } from '../../services/pedidos'
-import { CONFIRMACAO_FASE, mensagemErro, proximaFase, ROTULO_ACAO_FASE } from './fluxoPedido'
+import { CONFIRMACAO_FASE, mensagemErro, proximaFase, ROTULO_ACAO_FASE, ICONE_PROXIMA_FASE } from './fluxoPedido'
 import { codigoPedido, textoStatus } from './pedidoUtils'
 
-export default function AcaoAvancarFase({ pedido, onPedidoAtualizado }) {
+export default function AcaoAvancarFase({ pedido, onPedidoAtualizado, compacto = false }) {
   const toast = useToast()
   const { executar, dialogo } = useConfirmacaoComFalta()
   const [confirmando, setConfirmando] = useState(false)
@@ -17,6 +17,8 @@ export default function AcaoAvancarFase({ pedido, onPedidoAtualizado }) {
   const proxima = proximaFase(statusAtual)
   if (!proxima) return null
   const confirmacao = CONFIRMACAO_FASE[statusAtual]
+  const rotulo = ROTULO_ACAO_FASE[statusAtual]
+  const Icone = ICONE_PROXIMA_FASE[proxima]
 
   async function avancar() {
     if (emCurso.current) return
@@ -45,18 +47,21 @@ export default function AcaoAvancarFase({ pedido, onPedidoAtualizado }) {
     <>
       <button
         type="button"
-        className="order-action order-action-primary"
+        className={compacto ? `order-advance fase-${proxima.toLowerCase()}` : 'order-action order-action-primary'}
+        aria-label={compacto ? rotulo : undefined}
+        title={compacto ? rotulo : undefined}
         disabled={enviando}
         onClick={() => (confirmacao ? setConfirmando(true) : avancar())}
       >
-        {ROTULO_ACAO_FASE[statusAtual]}
+        <Icone size={16} aria-hidden="true" />
+        {compacto ? 'Avançar etapa' : rotulo}
       </button>
       {confirmacao && (
         <ConfirmDialog
           aberto={confirmando}
           titulo={confirmacao.titulo}
           mensagem={confirmacao.mensagem}
-          textoConfirmar={ROTULO_ACAO_FASE[statusAtual]}
+          textoConfirmar={<><Icone size={16} aria-hidden="true" />{rotulo}</>}
           textoCancelar="Voltar"
           perigoso={confirmacao.perigoso}
           ocupado={enviando}

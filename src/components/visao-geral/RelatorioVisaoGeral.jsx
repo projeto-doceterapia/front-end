@@ -18,6 +18,7 @@ import {
   topCinco,
 } from './relatorioUtils'
 import SecaoRelatorio from './SecaoRelatorio'
+import FolhaImpressao from '../FolhaImpressao'
 import '../../styles/relatorio.css'
 
 export default function RelatorioVisaoGeral({ onBack }) {
@@ -59,7 +60,7 @@ export default function RelatorioVisaoGeral({ onBack }) {
 
   return (
     <main className="relatorio" aria-busy={carregando}>
-      <div className="relatorio-acoes">
+      <div className="relatorio-acoes" data-sem-impressao>
         <button type="button" className="relatorio-voltar" onClick={onBack}>Voltar à Visão Geral</button>
         <div className="relatorio-periodo">
           <label htmlFor="relatorio-de">De</label>
@@ -70,33 +71,35 @@ export default function RelatorioVisaoGeral({ onBack }) {
             onChange={(evento) => setRascunho({ ...rascunho, ate: evento.target.value })} />
           <button type="button" onClick={atualizar}>Atualizar</button>
         </div>
-        <button type="button" className="relatorio-imprimir" disabled={carregando || Boolean(erro) || Boolean(avisoPeriodo)}
+        <button type="button" className="relatorio-imprimir botao-preenche" disabled={carregando || Boolean(erro) || Boolean(avisoPeriodo)}
           onClick={() => window.print()}>
           <Printer size={16} aria-hidden="true" /> Imprimir ou salvar PDF
         </button>
         {avisoPeriodo && <p className="relatorio-aviso" role="alert">{avisoPeriodo}</p>}
       </div>
 
-      <header className="relatorio-cabecalho">
-        <div>
-          <h1 ref={titulo} tabIndex={-1}>Relatório do período</h1>
-          <p className="relatorio-negocio">{NOME_NEGOCIO}</p>
-          <p className="relatorio-slogan">{SLOGAN}</p>
-          <p>Período: {formatarDataBr(periodo.de)} a {formatarDataBr(periodo.ate)}</p>
-          {pronto && <p>Gerado em {formatarGeracao(geradoEm)}</p>}
-          {semPedidos && <p>Nenhum pedido com entrega no período.</p>}
-        </div>
-        <img src={logoRelatorio} alt="Logo Doceterapia" className="relatorio-logo" />
-      </header>
+      <FolhaImpressao rotulo="Pré-visualização do relatório">
+        <header className="relatorio-cabecalho">
+          <div>
+            <h1 ref={titulo} tabIndex={-1}>Relatório do período</h1>
+            <p className="relatorio-negocio">{NOME_NEGOCIO}</p>
+            <p className="relatorio-slogan">{SLOGAN}</p>
+            <p>Período: {formatarDataBr(periodo.de)} a {formatarDataBr(periodo.ate)}</p>
+            {pronto && <p>Gerado em {formatarGeracao(geradoEm)}</p>}
+            {semPedidos && <p>Nenhum pedido com entrega no período.</p>}
+          </div>
+          <img src={logoRelatorio} alt="Logo Doceterapia" className="relatorio-logo" />
+        </header>
 
-      {carregando && <p className="relatorio-estado" role="status">Gerando relatório...</p>}
-      {erro && (
-        <div className="relatorio-estado relatorio-erro" role="alert">
-          <p>{erro}</p>
-          <button type="button" onClick={recarregar}>Tentar novamente</button>
-        </div>
-      )}
-      {pronto && <CorpoRelatorio operacionais={operacionais} financeiros={financeiros} geradoEm={geradoEm} />}
+        {carregando && <p className="relatorio-estado" role="status">Gerando relatório...</p>}
+        {erro && (
+          <div className="relatorio-estado relatorio-erro" role="alert">
+            <p>{erro}</p>
+            <button type="button" onClick={recarregar}>Tentar novamente</button>
+          </div>
+        )}
+        {pronto && <CorpoRelatorio operacionais={operacionais} financeiros={financeiros} geradoEm={geradoEm} />}
+      </FolhaImpressao>
     </main>
   )
 }

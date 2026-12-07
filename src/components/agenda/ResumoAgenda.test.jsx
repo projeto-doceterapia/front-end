@@ -31,13 +31,20 @@ describe('ResumoAgenda por perfil', () => {
     render(<ResumoAgenda pedidos={PEDIDOS} aoConfigurarFarol={vi.fn()} />)
 
     expect(screen.queryByRole('button', { name: /Limites de lotação/ })).not.toBeInTheDocument()
-    expect(screen.getByText('Pedidos no mês')).toBeInTheDocument()
+    expect(screen.getByText('no mês')).toBeInTheDocument()
   })
 
-  it('conta os pedidos aguardando produção', () => {
+  it('separa pedidos e dias com a unidade em cada valor', () => {
     useSessao.mockReturnValue({ perfil: 'DONA', ehDona: true })
-    render(<ResumoAgenda pedidos={PEDIDOS} aoConfigurarFarol={vi.fn()} />)
+    const pedidos = [...PEDIDOS, { idPedido: 5, statusPedido: 'ENTREGUE' }]
+    const niveis = { a: 'livre', b: 'pouca', c: 'quase', d: 'sobrecarregado', e: null }
+    render(<ResumoAgenda pedidos={pedidos} niveis={niveis} aoConfigurarFarol={vi.fn()} />)
 
-    expect(screen.getByText('Aguardando produção').parentElement).toHaveTextContent('2 Aguardando produção')
+    expect(screen.getByRole('region', { name: 'Pedidos do mês' })).toHaveTextContent('5 pedidos no mês')
+    expect(screen.getByRole('region', { name: 'Pedidos do mês' })).toHaveTextContent('1/5 pedidos entregues')
+    const dias = screen.getByRole('region', { name: 'Dias do mês' })
+    expect(dias).toHaveTextContent('2 dias livres ou com pouca demanda')
+    expect(dias).toHaveTextContent('1 dia quase cheio')
+    expect(dias).toHaveTextContent('1 dia sobrecarregado')
   })
 })

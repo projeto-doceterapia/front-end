@@ -1,0 +1,80 @@
+/* The gray backdrop is the screen; the white sheet is exactly what gets printed. */
+.folha-fundo {
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: #e7e2df;
+}
+
+/* Fixed palette: theme or contrast changes on screen must not change the paper. */
+.folha-impressao {
+  --foreground: #3a3a3a;
+  --accent: #5a3a2e;
+  --accent-foreground: #ffffff;
+  --primary: #b14f58;
+  --secondary: #f3d7d8;
+  --card: #ffffff;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 12mm;
+  border: 1px solid #c9bfba;
+  background: #ffffff;
+  box-shadow: 0 6px 24px rgba(58, 40, 34, 0.18);
+  color: var(--foreground);
+}
+
+@media (max-width: 760px) {
+  .folha-fundo { padding: 0.5rem; }
+  .folha-impressao { min-height: 0; padding: 1rem; }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+
+    @bottom-center {
+      content: 'Página ' counter(page);
+      color: #3a3a3a;
+      font-size: 9pt;
+    }
+  }
+
+  .sidebar,
+  .app-topbar,
+  [data-sem-impressao] {
+    display: none !important;
+  }
+
+  body,
+  .app-shell {
+    display: block;
+    zoom: 1;
+    background: #ffffff;
+  }
+
+  .app-content { margin: 0; padding: 0; }
+
+  .folha-fundo {
+    padding: 0;
+    background: none;
+  }
+
+  .folha-impressao {
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    font-size: 10pt;
+  }
+
+  .folha-impressao * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .folha-impressao thead { display: table-header-group; }
+}

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import ToastProvider from '../../components/feedback/ToastProvider'
 import useSessao from '../../components/sessao/useSessao'
 import Producao from './Producao'
@@ -48,12 +48,12 @@ describe('Producao', () => {
     expect(api.get).not.toHaveBeenCalledWith('/pagamentos', expect.anything())
   })
 
-  it('abre com as etapas ativas de hoje − 30 a hoje + 7', async () => {
+  it('abre com as etapas ativas e as entregues de hoje − 30 a hoje + 7', async () => {
     responder()
     renderizar()
     await screen.findByRole('button', { name: 'Ver pedido #0042' })
     expect(api.get).toHaveBeenCalledWith('/pedidos', expect.objectContaining({
-      params: { de: '2026-10-17', ate: '2026-11-23', status: 'AGUARDANDO_SINAL,ESPERANDO_FAZER,EM_PRODUCAO,AGUARDANDO_ENTREGA' },
+      params: { de: '2026-10-17', ate: '2026-11-23', status: 'AGUARDANDO_SINAL,ESPERANDO_FAZER,EM_PRODUCAO,AGUARDANDO_ENTREGA,ENTREGUE' },
     }))
     expect(api.get).toHaveBeenCalledWith('/itens-pedido', expect.objectContaining({ params: { pedidoId: '42' } }))
   })
@@ -68,15 +68,41 @@ describe('Producao', () => {
     expect(screen.getAllByRole('button', { name: /^Ver pedido/ })).toHaveLength(3)
   })
 
-  it('reaplica o filtro de etapas e volta à página 1', async () => {
-    responder(Array.from({ length: 9 }, (_, indice) => ({ ...PEDIDOS[0], idPedido: indice + 1 })))
+  it('indicadores seguem a ordem pedida e entregas de hoje mostram concluídas/total', async () => {
+    responder([
+      { ...PEDIDOS[0], idPedido: 1, statusPedido: 'ENTREGUE', dataEntrega: '2026-11-16' },
+      { ...PEDIDOS[0], idPedido: 2, statusPedido: 'AGUARDANDO_ENTREGA', dataEntrega: '2026-11-16' },
+      { ...PEDIDOS[0], idPedido: 3, statusPedido: 'ESPERANDO_FAZER', dataEntrega: '2026-11-18' },
+    ])
     renderizar()
-    fireEvent.click(await screen.findByRole('button', { name: 'Próxima página' }))
-    fireEvent.click(screen.getByLabelText('Aguardando sinal'))
-    fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }))
-    expect(await screen.findByText('1-6 de 9 pedidos')).toBeInTheDocument()
-    expect(api.get).toHaveBeenLastCalledWith('/pagamentos', expect.anything())
-    expect(api.get.mock.calls.filter(([url]) => url === '/pedidos')[1][1].params.status).toBe('ESPERANDO_FAZER,EM_PRODUCAO,AGUARDANDO_ENTREGA')
+    await screen.findByRole('button', { name: 'Ver pedido #0002' })
+    const indicadores = screen.getAllByRole('button', { pressed: false }).filter((botao) => botao.classList.contains('orders-summary-filter'))
+    expect(indicadores.map((botao) => botao.textContent)).toEqual([
+      'Entregas hoje1/2 concluídas',
+      'Prontos para entrega1',
+      'Em produção0',
+      'Aguardando produção1',
+    ])
+    expect(screen.queryByRole('button', { name: 'Ver pedido #0001' })).not.toBeInTheDocument()
+  })
+
+  it('indicador filtra a fila e um novo clique limpa o filtro', async () => {
+    responder([
+      { ...PEDIDOS[0], idPedido: 1, statusPedido: 'ENTREGUE', dataEntrega: '2026-11-16' },
+      { ...PEDIDOS[0], idPedido: 2, statusPedido: 'AGUARDANDO_ENTREGA', dataEntrega: '2026-11-16' },
+      { ...PEDIDOS[0], idPedido: 3, statusPedido: 'ESPERANDO_FAZER', dataEntrega: '2026-11-18' },
+    ])
+    renderizar()
+    await screen.findByRole('button', { name: 'Ver pedido #0002' })
+    const aguardando = screen.getByRole('button', { name: /Aguardando produção/ })
+    fireEvent.click(aguardando)
+    expect(aguardando).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getAllByRole('button', { name: /^Ver pedido/ }).map((botao) => botao.getAttribute('aria-label'))).toEqual(['Ver pedido #0003'])
+    fireEvent.click(screen.getByRole('button', { name: /Entregas hoje/ }))
+    expect(screen.getAllByRole('button', { name: /^Ver pedido/ })).toHaveLength(2)
+    fireEvent.click(screen.getByRole('button', { name: /Entregas hoje/ }))
+    expect(screen.getAllByRole('button', { name: /^Ver pedido/ })).toHaveLength(2)
+    expect(screen.queryByLabelText('Aguardando sinal')).not.toBeInTheDocument()
   })
 
   it('estados de carga: erro', async () => {
@@ -106,6 +132,7 @@ describe('Producao', () => {
     api.patch.mockResolvedValue({ data: { ...PEDIDOS[0], statusPedido: 'AGUARDANDO_ENTREGA' } })
     renderizar()
     fireEvent.click(await screen.findByRole('button', { name: 'Marcar como pronto' }))
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Marcar como pronto?' })).getByRole('button', { name: 'Marcar como pronto' }))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Marcar como entregue' })).toBeInTheDocument())
     expect(screen.getAllByText('Aguardando entrega').length).toBeGreaterThan(0)
   })

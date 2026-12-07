@@ -142,7 +142,7 @@ describe('VisaoGeral', () => {
     expect(screen.queryByText('Ticket médio')).not.toBeInTheDocument()
     expect(screen.queryByText('Gastos com insumos')).not.toBeInTheDocument()
     expect(screen.queryByText('Faturamento mensal x custo x lucro')).not.toBeInTheDocument()
-    expect(screen.getByText('Dias lotados')).toBeInTheDocument()
+    expect(screen.getByText('Dias sobrecarregados')).toBeInTheDocument()
   })
 
   it('troca de período e busca de novo', async () => {

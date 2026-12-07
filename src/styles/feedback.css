@@ -140,6 +140,9 @@
 }
 
 .confirm-botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
   padding: 0.5rem 1rem;
   border: 1px solid transparent;
   border-radius: var(--radius);
@@ -165,8 +168,13 @@
 }
 
 .confirm-padrao {
-  background: var(--accent);
-  color: var(--accent-foreground);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+}
+
+.confirm-padrao:hover:not(:disabled) {
+  background: var(--primary-hover);
 }
 
 .confirm-perigo {

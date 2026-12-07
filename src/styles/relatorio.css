@@ -4,7 +4,7 @@
   --relatorio-glace: #EDAAC2;
   --relatorio-titulo: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --relatorio-corpo: Montserrat, 'Segoe UI', Arial, sans-serif;
-  max-width: 56rem;
+  max-width: 64rem;
   margin: 0 auto;
   padding: 1.5rem;
   color: var(--foreground);
@@ -49,7 +49,7 @@
   padding: 0 1rem;
   border: 1px solid var(--accent);
   border-radius: var(--radius);
-  background: var(--card);
+  background-color: var(--card);
   color: var(--accent);
   font: inherit;
   cursor: pointer;
@@ -57,7 +57,7 @@
 
 .relatorio-acoes button.relatorio-imprimir {
   margin-left: auto;
-  background: var(--accent);
+  background-color: var(--accent);
   color: var(--accent-foreground);
 }
 
@@ -194,7 +194,7 @@
   background: var(--primary);
 }
 
-.relatorio::after {
+.relatorio .folha-impressao::after {
   content: '';
   display: block;
   height: 4mm;
@@ -203,51 +203,13 @@
 }
 
 @media print {
-  @page {
-    size: A4 portrait;
-    margin: 15mm;
-
-    @bottom-center {
-      content: 'Página ' counter(page);
-      color: var(--foreground);
-      font-size: 9pt;
-    }
-  }
-
-  .sidebar,
-  .app-topbar,
-  .relatorio-acoes,
-  [data-sem-impressao] {
-    display: none;
-  }
-
-  .app-shell {
-    display: block;
-    zoom: 1;
-    background: var(--card);
-  }
-
-  .app-content { margin: 0; padding: 0; }
-
-  body { background: var(--card); }
-
   .relatorio {
     max-width: none;
     padding: 0;
-    font-size: 10pt;
   }
-
-  .relatorio-tabela thead { display: table-header-group; }
 
   .relatorio-logo {
     width: 18mm;
     height: 18mm;
-  }
-
-  .relatorio-barra,
-  .relatorio-cabecalho,
-  .relatorio::after {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
   }
 }

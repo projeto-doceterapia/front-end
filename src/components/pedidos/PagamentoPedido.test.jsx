@@ -111,13 +111,18 @@ describe('PagamentoPedido', () => {
     expect(screen.getByLabelText('Forma de pagamento do sinal')).toHaveValue('CARTAO_DEBITO')
   })
 
-  it('pedido sem pagamento', async () => {
-    api.get.mockRejectedValue(erroHttp(404, 'Pagamento não encontrado'))
+  it('orçamento não busca o pagamento, que ainda não existe', () => {
     renderizar('ORCAMENTO', undefined)
-    expect(screen.getByText('Carregando pagamento...')).toHaveAttribute('role', 'status')
+    expect(screen.getByText('O pagamento é criado quando o pedido é confirmado.')).toBeInTheDocument()
+    expect(api.get).not.toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: /Registrar/ })).not.toBeInTheDocument()
+  })
+
+  it('404 fora do orçamento mostra que não há pagamento', async () => {
+    api.get.mockRejectedValue(erroHttp(404, 'Pagamento não encontrado'))
+    renderizar('ESPERANDO_FAZER', undefined)
     expect(await screen.findByText('O pagamento é criado quando o pedido é confirmado.')).toBeInTheDocument()
     expect(api.get).toHaveBeenCalledWith('/pagamentos/pedido/42')
-    expect(screen.queryByRole('button', { name: /Registrar/ })).not.toBeInTheDocument()
   })
 
   it('erro de carga permite tentar novamente', async () => {

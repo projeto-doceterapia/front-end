@@ -1,9 +1,9 @@
-import { Clock3, Eye, MapPin } from 'lucide-react'
+import { Clock3, Eye, MapPin, Plus } from 'lucide-react'
 import BotaoWhatsAppPedido from '../pedidos/BotaoWhatsAppPedido'
 import { STATUS_PAGAMENTO, STATUS_PEDIDO } from '../pedidos/pedidoUtils'
 import { codigoPedido, dinheiro, plural } from '../formatos'
 
-export default function ListaPedidos({ pedidos, pagamentos, itens, produtos, dataSelecionada, mostrarTotalDia = true, onVerPedido }) {
+export default function ListaPedidos({ pedidos, pagamentos, itens, produtos, dataSelecionada, mostrarTotalDia = true, onVerPedido, onNovoPedido }) {
   const pedidosDoDia = pedidos.filter((pedido) => pedido.dataEntrega === dataSelecionada)
   const total = pedidosDoDia.reduce((soma, pedido) => soma + totalPedido(pedido, pagamentos, itens), 0)
   const titulo = dataSelecionada ? new Date(`${dataSelecionada}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }) : 'Selecione um dia'
@@ -14,6 +14,11 @@ export default function ListaPedidos({ pedidos, pagamentos, itens, produtos, dat
       <div className="order-list">
         {pedidosDoDia.map((pedido) => <Pedido pedido={pedido} pagamento={pagamentos.find((item) => item.pedidoId === pedido.idPedido)} itens={itens} produtos={produtos} onVerPedido={onVerPedido} key={pedido.idPedido} />)}
         {!pedidosDoDia.length && <p className="empty-orders">Nenhum pedido para esta data.</p>}
+        {onNovoPedido && dataSelecionada && (
+          <button type="button" className="primary-button order-list-novo" onClick={() => onNovoPedido(dataSelecionada)}>
+            <Plus size={14} aria-hidden="true" /> Novo pedido para este dia
+          </button>
+        )}
       </div>
       <footer><span>{plural(pedidosDoDia.length, 'pedido', 'pedidos')}</span>{mostrarTotalDia && <strong>{dinheiro(total)}</strong>}</footer>
     </aside>

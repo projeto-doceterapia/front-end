@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Trash2 } from 'lucide-react'
 import useToast from '../feedback/useToast'
 import useConfirmacaoComFalta from '../pedido/useConfirmacaoComFalta'
 import { contarSemFichaTecnica, textoSemFichaTecnica } from '../pedido/viabilidadeUtils'
@@ -108,14 +109,14 @@ export default function EditarItensPedido({ pedido, itens, produtos, onFechar, o
     <DialogoPedido titulo={`Itens do pedido ${codigoPedido(pedido.idPedido)}`} ocupado={enviando} onFechar={onFechar} rodape={rodape}>
       <form id="form-editar-itens" className="pedido-form" onSubmit={salvar} noValidate>
         {linhas.length ? (
-          <ul className="pedido-itens">
+          <ul className="pedido-itens pedido-itens-edicao">
             {linhas.map((linha, indice) => (
               <li key={linha.idProdutoPedido ?? `novo-${indice}`}>
                 <label>
                   {`Quantidade de ${nomeProduto(linha.fkProduto)}`}
                   <input type="number" min="0" step="any" value={linha.quantidade} onChange={(evento) => alterarQuantidade(indice, evento.target.value)} />
                 </label>
-                <button type="button" className="order-action" onClick={() => remover(indice)}>{`Remover ${nomeProduto(linha.fkProduto)}`}</button>
+                <button type="button" className="order-action pedido-item-remover" aria-label={`Remover ${nomeProduto(linha.fkProduto)}`} onClick={() => remover(indice)}><Trash2 size={16} aria-hidden="true" />Remover</button>
               </li>
             ))}
           </ul>

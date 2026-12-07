@@ -18,8 +18,8 @@ describe('filtrosUtils', () => {
 
   it('filtros de abertura', () => {
     expect(STATUS_AGENDA).not.toContain('CANCELADO')
-    expect(filtroAberturaProducao(HOJE)).toEqual({ de: '2026-10-17', ate: '2026-11-23', status: STATUS_PRODUCAO })
-    expect(filtroAberturaHistorico(HOJE)).toEqual({ de: '2026-08-18', ate: '2026-11-16', status: [] })
+    expect(filtroAberturaProducao(HOJE)).toEqual({ de: '2026-10-17', ate: '2026-11-23', status: [...STATUS_PRODUCAO, 'ENTREGUE'] })
+    expect(filtroAberturaHistorico(HOJE)).toEqual({ de: '2026-08-18', ate: '2027-01-15', status: [] })
   })
 
   it('validarFiltro', () => {

@@ -43,4 +43,12 @@ describe('ListaPedidos', () => {
     expect(screen.getByText('Pago integralmente')).toBeInTheDocument()
     expect(screen.getByText('2 pedidos')).toBeInTheDocument()
   })
+
+  it('abre um novo pedido já com o dia selecionado', () => {
+    const onNovoPedido = vi.fn()
+    render(<ListaPedidos pedidos={PEDIDOS} pagamentos={PAGAMENTOS} itens={ITENS} produtos={PRODUTOS} dataSelecionada="2026-11-24" onNovoPedido={onNovoPedido} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Novo pedido para este dia/ }))
+    expect(onNovoPedido).toHaveBeenCalledWith('2026-11-24')
+  })
 })

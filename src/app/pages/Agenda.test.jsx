@@ -39,9 +39,9 @@ describe('Agenda', () => {
   it('abre com o mês atual sem cancelados', async () => {
     responder()
     renderizar()
-    expect(await screen.findByText('1 pedido')).toBeInTheDocument()
+    expect(await screen.findByText('1 pedido', { selector: '.day-order' })).toBeInTheDocument()
     expect(chamadasPedidos()).toEqual([{ de: '2026-11-01', ate: '2026-11-30', status: 'ORCAMENTO,AGUARDANDO_SINAL,ESPERANDO_FAZER,EM_PRODUCAO,AGUARDANDO_ENTREGA,ENTREGUE' }])
-    expect(screen.getByText('Pedidos no mês')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Pedidos do mês' })).toHaveTextContent('1 pedido no mês')
     expect(screen.getByRole('button', { name: 'Novo Pedido' })).toBeInTheDocument()
   })
 
@@ -74,7 +74,7 @@ describe('Agenda', () => {
   it('carrega sozinho o mês exibido ao trocar de mês, sem filtro de período', async () => {
     responder()
     renderizar()
-    await screen.findByText('1 pedido')
+    await screen.findByText('1 pedido', { selector: '.day-order' })
     expect(screen.queryByRole('form', { name: 'Filtrar pedidos por período' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Carregar este mês' })).not.toBeInTheDocument()
 
